@@ -1,9 +1,8 @@
-"""Function to find the corners of a set of coordinates."""
+"""Function to count the corners of a set of coordinates."""
 
-from typing import Iterable
-from collections import defaultdict
+from collections.abc import Iterable
 
-from ..types import Coordinate
+from ..types import DIAGONAL, Coordinate
 
 
 def count_corners(
@@ -11,9 +10,16 @@ def count_corners(
     style: str = "minecraft",
 ) -> int:
     """
-    Count the number of corners in the polygon formed by a connected set of filled unit squares.
+    Count the corners of the shape formed by a set of filled unit squares.
 
-    There are different styles of corner counting, depending on the context.
+    A closed shape has as many corners as straight sides, so this also counts the sides.
+    Instead of walking around the outline, every cell checks its four diagonal directions:
+
+    - outer corner: both orthogonal neighbours towards that diagonal are empty
+    - inner corner: both are filled, but the diagonal cell itself is empty
+
+    As every corner is found from exactly one cell, holes and separate groups need no
+    special treatment: all their corners are counted too.
 
     Styles implemented:
     - "minecraft": Only corners formed by horizontal and vertical sides are counted.
@@ -23,67 +29,23 @@ def count_corners(
     coordinates : Iterable[Coordinate]
         The coordinates of the filled unit squares.
     style : str, optional
-        The style of the grid (default "minecraft").
+        The style of the grid, by default "minecraft".
 
     Returns
     -------
     int
-        The number of corners in the resulting polygon.
+        The number of corners.
     """
-    coordinates = set(coordinates)
-    if not coordinates:
-        return 0
-
-    if style == "minecraft":
-        cell_edges = []
-        for x, y in coordinates:
-            edges = [
-                ((x, y), (x + 1, y)),
-                ((x + 1, y), (x + 1, y + 1)),
-                ((x, y + 1), (x + 1, y + 1)),
-                ((x, y), (x, y + 1)),
-            ]
-            cell_edges.extend(tuple(sorted(edges)))
-
-        edge_count = defaultdict(int)
-        for e in cell_edges:
-            edge_count[e] += 1
-        boundary_edges = [e for e, c in edge_count.items() if c == 1]
-
-        adjacency = defaultdict(list)
-        for (x1, y1), (x2, y2) in boundary_edges:
-            adjacency[(x1, y1)].append((x2, y2))
-            adjacency[(x2, y2)].append((x1, y1))
-
-        start = min(adjacency.keys(), key=lambda p: (p[1], p[0]))
-        polygon = [start]
-        current = start
-        prev = None
-
-        while True:
-            neighbors = adjacency[current]
-            nxt = (
-                neighbors[0]
-                if prev != neighbors[0]
-                else neighbors[1]
-                if len(neighbors) > 1
-                else None
-            )
-            if nxt == start and len(polygon) > 1:
-                break
-            polygon.append(nxt)
-            prev, current = current, nxt
-
-        corners = 0
-        for i in range(len(polygon)):
-            A = polygon[i - 2]
-            B = polygon[i - 1]
-            C = polygon[i]
-            AB = (B[0] - A[0], B[1] - A[1])
-            BC = (C[0] - B[0], C[1] - B[1])
-            if (AB[0] == 0 and BC[1] == 0) or (AB[1] == 0 and BC[0] == 0):
-                corners += 1
-    else:
+    if style != "minecraft":
         raise ValueError(f"Unknown style: {style}")
+
+    cells = set(coordinates)
+    corners = 0
+    for x, y in cells:
+        for dx, dy in DIAGONAL:
+            beside = (x + dx, y) in cells
+            above = (x, y + dy) in cells
+            if beside == above and (not beside or (x + dx, y + dy) not in cells):
+                corners += 1
 
     return corners

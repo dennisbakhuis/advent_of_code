@@ -2,13 +2,13 @@
 
 import logging
 import time
+
 from aoc.tools import timer
 
 
 @timer
 def sample_function():
     """Create nothing and return None."""
-    pass
 
 
 @timer
@@ -43,9 +43,9 @@ def test_timer_with_arguments():
     result = sleep_function(duration)
     end = time.perf_counter()
     assert result == duration, "sleep_function should return the duration it slept."
-    assert (
-        end - start >= duration
-    ), "sleep_function should sleep for at least the specified duration."
+    assert end - start >= duration, (
+        "sleep_function should sleep for at least the specified duration."
+    )
 
 
 def test_timer_logs_execution_time(caplog):
@@ -55,9 +55,9 @@ def test_timer_logs_execution_time(caplog):
     # Check that a log message was created
     assert len(caplog.records) == 1, "There should be one log record."
     log_message = caplog.records[0].message
-    assert (
-        "Function 'add' executed in" in log_message
-    ), "Log message should contain the function name and execution time."
+    assert "Function 'add' executed in" in log_message, (
+        "Log message should contain the function name and execution time."
+    )
     # Optionally, check the format of the elapsed time
     import re
 
@@ -73,16 +73,16 @@ def test_timer_multiple_calls(caplog):
     # There should be two log records
     assert len(caplog.records) == 2, "There should be two log records for two function calls."
     for record in caplog.records:
-        assert (
-            "Function 'add' executed in" in record.message
-        ), "Each log message should contain the function name and execution time."
+        assert "Function 'add' executed in" in record.message, (
+            "Each log message should contain the function name and execution time."
+        )
 
 
 def test_timer_decorator_preserves_function_metadata():
     """Check that the decorator preserves the original function's metadata."""
-    assert (
-        sample_function.__name__ == "sample_function"
-    ), "The decorated function should retain its original name."
-    assert (
-        sample_function.__doc__ == "Create nothing and return None."
-    ), "The decorated function should retain its original docstring."
+    assert sample_function.__name__ == "sample_function", (
+        "The decorated function should retain its original name."
+    )
+    assert sample_function.__doc__ == "Create nothing and return None.", (
+        "The decorated function should retain its original docstring."
+    )

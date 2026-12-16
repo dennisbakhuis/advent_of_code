@@ -4,7 +4,6 @@ from pathlib import Path
 
 import aoc  # AoC helpers
 
-
 YEAR = 2024
 DAY = 9
 
@@ -18,7 +17,7 @@ def show_blocks(blocks: list[tuple[int | None, int]]) -> None:
 
 def part1(input_file: Path) -> int:
     """Solution 2024 / day 10 part 1."""
-    disk = aoc.Loader(input_file).as_string()
+    disk = aoc.Loader(input_file).text()
 
     # Create a list of partitions -> a simple string does not work
     # as file_ids can be more than one digit
@@ -43,7 +42,7 @@ def part1(input_file: Path) -> int:
 
 def part2(input_file: Path) -> int:
     """Solution 2024 / day 10 part 2."""
-    disk = aoc.Loader(input_file).as_string()
+    disk = aoc.Loader(input_file).text()
     blocks = [(None if ix % 2 else ix // 2, int(character)) for ix, character in enumerate(disk)]
 
     # show_blocks(blocks)
@@ -76,23 +75,4 @@ ANSWER_INPUT_PART_1 = 6283170117911
 ANSWER_INPUT_PART_2 = 6307653242596
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    # assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    # assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    # assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    # assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

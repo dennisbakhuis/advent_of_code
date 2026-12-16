@@ -1,9 +1,11 @@
 """Tests for the DataFiles class."""
 
-import pytest
-from pathlib import Path
 from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
+
+import pytest
+
 from aoc import DataFiles
 
 

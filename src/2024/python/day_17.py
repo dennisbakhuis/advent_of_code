@@ -4,7 +4,6 @@ from pathlib import Path
 
 import aoc  # AoC helpers
 
-
 YEAR = 2024
 DAY = 17
 
@@ -14,7 +13,7 @@ A, B, C = 0, 1, 2
 
 def get_registers_and_instructions(input_file: Path) -> tuple[list[int], list[int]]:
     """Get registers and instructions from input file."""
-    *numbers_raw, instructions = aoc.Loader(input_file).as_list_of_integers()
+    *numbers_raw, instructions = aoc.Loader(input_file).int_rows()
     registers = [value[0] for value in numbers_raw]
     instructions = list(instructions)
 
@@ -105,23 +104,4 @@ ANSWER_INPUT_PART_1 = "2,1,3,0,5,2,3,7,1"
 ANSWER_INPUT_PART_2 = 107416732707226
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file_1)}")
-    assert part1(example_file_1) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file_2)}")
-    assert part2(example_file_2) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

@@ -7,6 +7,7 @@ All tests are conducted using the "minecraft" style by default.
 """
 
 import pytest
+
 from aoc.grid import perimeter
 
 

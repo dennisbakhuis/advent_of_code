@@ -2,201 +2,160 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import Self
+
+_new = tuple.__new__
+
 
 class Coordinate(tuple):
     """
-    A class to represent a 2D coordinate with arithmetic operations.
+    A 2D point or vector that is also a plain (x, y) tuple.
 
-    It is made compatible with the legacy tuple[int, int] type.
+    Because it is a tuple, a Coordinate equals, hashes and sorts exactly like (x, y). That
+    means dictionaries and sets can be filled with either and looked up with the other.
+    Arithmetic accepts any pair on either side and always gives back a Coordinate:
 
-    Attributes
-    ----------
-    x : int
-        The x-coordinate.
-    y : int
-        The y-coordinate.
+    >>> Coordinate(1, 2) + (3, 4)
+    <4, 6>
+    >>> (3, 4) - Coordinate(1, 2)
+    <2, 2>
 
-    Methods
-    -------
-    __add__(other: Coordinate) -> Coordinate:
-        Adds two coordinates component-wise.
-    __sub__(other: Coordinate) -> Coordinate:
-        Subtracts two coordinates component-wise.
-    __mul__(scalar: int) -> Coordinate:
-        Multiplies both components of the coordinate by a scalar.
-    __rmul__(scalar: int) -> Coordinate:
-        Allows scalar multiplication from the left.
+    The y-axis points down, like the rows in a puzzle input. There is no type checking in
+    the constructor, as points are created millions of times in a search.
     """
 
-    def __new__(cls, x: int, y: int) -> Coordinate:
-        """
-        Create a new Coordinate instance.
+    __slots__ = ()
 
-        Parameters
-        ----------
-        x : int
-            The x-coordinate.
-        y : int
-            The y-coordinate.
+    def __new__(cls, x: int, y: int) -> Self:
+        """Create a coordinate from its x and y component."""
+        return _new(cls, (x, y))
 
-        Returns
-        -------
-        Coordinate
-            A new Coordinate instance.
-        """
-        if not isinstance(x, int) or not isinstance(y, int):
-            raise TypeError("Both x and y must be integers.")
-
-        return super().__new__(cls, (x, y))
+    def __getnewargs__(self) -> tuple[int, int]:
+        """Return the arguments for __new__, so copy and pickle work."""
+        return self[0], self[1]
 
     @property
     def x(self) -> int:
-        """int: The x-coordinate."""
+        """int: The x-coordinate (column)."""
         return self[0]
 
     @property
     def y(self) -> int:
-        """int: The y-coordinate."""
+        """int: The y-coordinate (row)."""
         return self[1]
 
-    def __add__(self, other: Coordinate) -> Coordinate:
-        """
-        Add two coordinates component-wise.
+    def __add__(self, other: tuple[int, int]) -> Coordinate:
+        """Add two coordinates component-wise."""
+        x, y = other
+        return _new(Coordinate, (self[0] + x, self[1] + y))
 
-        Parameters
-        ----------
-        other : Coordinate
-            The coordinate to add.
+    __radd__ = __add__
 
-        Returns
-        -------
-        Coordinate
-            The result of the addition.
+    def __sub__(self, other: tuple[int, int]) -> Coordinate:
+        """Subtract another coordinate component-wise."""
+        x, y = other
+        return _new(Coordinate, (self[0] - x, self[1] - y))
 
-        Raises
-        ------
-        TypeError
-            If the operand is not a Coordinate instance.
-        """
-        if not isinstance(other, Coordinate):
-            return NotImplemented
-
-        return Coordinate(self.x + other.x, self.y + other.y)
-
-    def __sub__(self, other: Coordinate) -> Coordinate:
-        """
-        Subtract two coordinates component-wise.
-
-        Parameters
-        ----------
-        other : Coordinate
-            The coordinate to subtract.
-
-        Returns
-        -------
-        Coordinate
-            The result of the subtraction.
-
-        Raises
-        ------
-        TypeError
-            If the operand is not a Coordinate instance.
-        """
-        if not isinstance(other, Coordinate):
-            return NotImplemented
-
-        return Coordinate(self.x - other.x, self.y - other.y)
+    def __rsub__(self, other: tuple[int, int]) -> Coordinate:
+        """Subtract this coordinate from a plain tuple."""
+        x, y = other
+        return _new(Coordinate, (x - self[0], y - self[1]))
 
     def __mul__(self, scalar: int) -> Coordinate:
+        """Scale both components by an integer."""
+        return _new(Coordinate, (self[0] * scalar, self[1] * scalar))
+
+    __rmul__ = __mul__
+
+    def __neg__(self) -> Coordinate:
+        """Flip the vector."""
+        return _new(Coordinate, (-self[0], -self[1]))
+
+    def __mod__(self, size: tuple[int, int]) -> Coordinate:
         """
-        Multiply both components of the coordinate by a scalar.
+        Wrap the coordinate around a (width, height) area.
 
-        Parameters
-        ----------
-        scalar : int
-            The scalar to multiply by.
-
-        Returns
-        -------
-        Coordinate
-            The result of the scalar multiplication.
-
-        Raises
-        ------
-        TypeError
-            If the scalar is not an integer.
+        Handy for maps that wrap around the edges, for example robots that walk off one
+        side and come back on the other.
         """
-        if not isinstance(scalar, int):
-            return NotImplemented
-
-        return Coordinate(self.x * scalar, self.y * scalar)
-
-    def __rmul__(self, scalar: int) -> Coordinate:
-        """
-        Allow scalar multiplication from the left.
-
-        Parameters
-        ----------
-        scalar : int
-            The scalar to multiply by.
-
-        Returns
-        -------
-        Coordinate
-            The result of the scalar multiplication.
-
-        Raises
-        ------
-        TypeError
-            If the scalar is not an integer.
-        """
-        return self.__mul__(scalar)
+        width, height = size
+        return _new(Coordinate, (self[0] % width, self[1] % height))
 
     def __repr__(self) -> str:
+        """Return a short string representation of the coordinate."""
+        return f"<{self[0]}, {self[1]}>"
+
+    def neighbors(self, deltas: Iterable[tuple[int, int]] | None = None) -> list[Coordinate]:
         """
-        Return a string representation of the coordinate.
+        Return the coordinates that are one delta away.
+
+        Parameters
+        ----------
+        deltas : Iterable[tuple[int, int]], optional
+            Offsets to apply, by default the four orthogonal ones (ORTHOGONAL). Use DIAGONAL,
+            SURROUNDING or any custom set (knight moves, jumps of two, ...) for other shapes.
 
         Returns
         -------
-        str
-            A string representing the coordinate.
+        list[Coordinate]
+            One coordinate per delta, in the order of the deltas.
         """
-        return f"Coordinate(x={self.x}, y={self.y})"
+        x, y = self
+        if deltas is None:
+            # Written out as this is by far the most common call in a search.
+            return [
+                _new(Coordinate, (x, y - 1)),
+                _new(Coordinate, (x + 1, y)),
+                _new(Coordinate, (x, y + 1)),
+                _new(Coordinate, (x - 1, y)),
+            ]
+        return [_new(Coordinate, (x + dx, y + dy)) for dx, dy in deltas]
 
-    @property
-    def adjacent(self) -> set[Coordinate]:
+    def manhattan(self, other: tuple[int, int] = (0, 0)) -> int:
         """
-        Return the adjacent coordinates.
+        Return the Manhattan (taxicab) distance to another point.
 
-        Returns
-        -------
-        set[Coordinate]
-            The adjacent coordinates.
-        """
-        return {
-            self + Coordinate(1, 0),
-            self + Coordinate(-1, 0),
-            self + Coordinate(0, 1),
-            self + Coordinate(0, -1),
-        }
-
-    @property
-    def adjacent_with_diagonal(self) -> set[Coordinate]:
-        """
-        Return the adjacent coordinates with diagonals.
+        Parameters
+        ----------
+        other : tuple[int, int], optional
+            The other point, by default the origin.
 
         Returns
         -------
-        set[Coordinate]
-            The adjacent coordinates with diagonals.
+        int
+            The number of orthogonal steps between both points.
         """
-        return {
-            self + Coordinate(1, 0),
-            self + Coordinate(-1, 0),
-            self + Coordinate(0, 1),
-            self + Coordinate(0, -1),
-            self + Coordinate(1, 1),
-            self + Coordinate(-1, 1),
-            self + Coordinate(1, -1),
-            self + Coordinate(-1, -1),
-        }
+        return abs(self[0] - other[0]) + abs(self[1] - other[1])
+
+    def turn_right(self) -> Coordinate:
+        """
+        Rotate the vector a quarter turn clockwise.
+
+        With y pointing down, (x, y) becomes (-y, x): up (0, -1) turns into right (1, 0).
+        """
+        return _new(Coordinate, (-self[1], self[0]))
+
+    def turn_left(self) -> Coordinate:
+        """Rotate the vector a quarter turn counter-clockwise: (x, y) becomes (y, -x)."""
+        return _new(Coordinate, (self[1], -self[0]))
+
+
+ORTHOGONAL: tuple[Coordinate, ...] = (
+    Coordinate(0, -1),
+    Coordinate(1, 0),
+    Coordinate(0, 1),
+    Coordinate(-1, 0),
+)
+"""The four orthogonal steps, clockwise starting with up."""
+
+DIAGONAL: tuple[Coordinate, ...] = (
+    Coordinate(1, -1),
+    Coordinate(1, 1),
+    Coordinate(-1, 1),
+    Coordinate(-1, -1),
+)
+"""The four diagonal steps, clockwise starting with up-right."""
+
+SURROUNDING: tuple[Coordinate, ...] = ORTHOGONAL + DIAGONAL
+"""All eight steps to the surrounding cells."""

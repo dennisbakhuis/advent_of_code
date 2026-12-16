@@ -16,15 +16,27 @@ src/2024/python/day_01.py
 
 ## Install (Python)
 Requirements:
-- [Conda (I use micromamba)](https://mamba.readthedocs.io/en/latest/user_guide/micromamba.html)
-- [Poetry](https://python-poetry.org/)
+- [uv](https://docs.astral.sh/uv/)
 
 Then:
 ```bash
-conda env create -f environment.yml
-conda activate aoc
+uv sync
+uv run pre-commit install
+```
 
-poetry install
+## Run and test (Python)
+Run a puzzle, a whole year or everything, and check the stored answers:
+```bash
+uv run aoc 2024 18
+uv run aoc 2024 --example
+uv run aoc all
+```
+
+Run the tests (with coverage of the `aoc` helpers) and the linter:
+```bash
+make test
+uv run ruff check
+uv run ruff format
 ```
 
 ## Install (Rust)

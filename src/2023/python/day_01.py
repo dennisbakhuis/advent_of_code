@@ -4,7 +4,6 @@ from pathlib import Path
 
 import aoc  # AoC helpers
 
-
 YEAR = 2023
 DAY = 1
 
@@ -43,16 +42,15 @@ def get_first_digit(
                 for name, digit in DIGIT_VALUES.items():
                     if name in buffer:
                         return digit
-        elif use_words:
-            if any(word[::-1] in buffer for word in DIGIT_VALUES):
-                for name, digit in DIGIT_VALUES.items():
-                    if name[::-1] in buffer:
-                        return digit
+        elif use_words and any(word[::-1] in buffer for word in DIGIT_VALUES):
+            for name, digit in DIGIT_VALUES.items():
+                if name[::-1] in buffer:
+                    return digit
 
 
 def part1(input_file: Path, use_words: bool = False) -> int:
     """Solution day 1 part 1."""
-    lines = aoc.Loader(input_file).as_lines()
+    lines = aoc.Loader(input_file).lines()
 
     digits = [
         int(
@@ -80,23 +78,4 @@ ANSWER_INPUT_PART_1 = 54634
 ANSWER_INPUT_PART_2 = 53855
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file_1)}")
-    assert part1(example_file_1) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file_2)}")
-    assert part2(example_file_2) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

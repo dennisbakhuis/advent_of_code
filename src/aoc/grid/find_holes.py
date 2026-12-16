@@ -1,8 +1,8 @@
 """Functions to find holes in a set of coordinates."""
 
-from collections import deque
-from typing import Iterable
+from collections.abc import Iterable
 
+from ..search import components
 from ..types import Coordinate
 
 
@@ -12,65 +12,39 @@ def find_holes(
     """
     Find all "holes" (enclosed empty cells) within a given set of coordinates.
 
+    The empty cells inside the bounding box are split into connected groups. A group that
+    touches the edge of the box can leak to the outside, every other group is a hole.
+
     Parameters
     ----------
     coordinates : Iterable[Coordinate]
-        An iterable of 2D coordinates (x, y), representing occupied cells.
+        The occupied cells.
 
     Returns
     -------
     set[Coordinate]
-        A set of 2D coordinates (x, y) that are "holes," i.e., enclosed empty cells
-        that are completely surrounded by occupied cells.
-
-    Notes
-    -----
-    - The function considers the smallest bounding box that contains all the given
-      coordinates and identifies the empty cells within this box.
-    - Any empty cells directly connected to the outside of the bounding box are
-      not considered holes.
+        The empty cells that are completely surrounded by occupied cells.
     """
-    coordinates = set(coordinates)
-    if not coordinates:
+    cells = set(coordinates)
+    if not cells:
         return set()
 
-    min_x = min(x for x, _ in coordinates)
-    max_x = max(x for x, _ in coordinates)
-    min_y = min(y for _, y in coordinates)
-    max_y = max(y for _, y in coordinates)
+    min_x = min(x for x, _ in cells)
+    max_x = max(x for x, _ in cells)
+    min_y = min(y for _, y in cells)
+    max_y = max(y for _, y in cells)
 
-    empty_cells = {
-        (x, y)
+    empty = {
+        Coordinate(x, y)
         for x in range(min_x, max_x + 1)
         for y in range(min_y, max_y + 1)
-        if (x, y) not in coordinates
+        if (x, y) not in cells
     }
 
-    outside_min_x, outside_max_x = min_x - 1, max_x + 1
-    outside_min_y, outside_max_y = min_y - 1, max_y + 1
+    holes = set()
+    for group in components(empty):
+        touches_edge = any(x in (min_x, max_x) or y in (min_y, max_y) for x, y in group)
+        if not touches_edge:
+            holes |= group
 
-    visited = set()
-    queue = deque()
-
-    for x in range(outside_min_x, outside_max_x + 1):
-        for y in (outside_min_y, outside_max_y):
-            if (x, y) not in coordinates:
-                visited.add((x, y))
-                queue.append((x, y))
-    for y in range(outside_min_y, outside_max_y + 1):
-        for x in (outside_min_x, outside_max_x):
-            if (x, y) not in coordinates:
-                visited.add((x, y))
-                queue.append((x, y))
-
-    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-    while queue:
-        cx, cy = queue.popleft()
-        for dx, dy in directions:
-            nx, ny = cx + dx, cy + dy
-            if outside_min_x <= nx <= outside_max_x and outside_min_y <= ny <= outside_max_y:
-                if (nx, ny) not in coordinates and (nx, ny) not in visited:
-                    visited.add((nx, ny))
-                    queue.append((nx, ny))
-
-    return empty_cells - visited
+    return holes

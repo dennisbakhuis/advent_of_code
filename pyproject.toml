@@ -1,25 +1,35 @@
-[tool.poetry]
+[project]
 name = "advent-of-code"
 version = "0.1.0"
-description = "Solution for Advent of Code"
-authors = ["Dennis Bakhuis <git@bakhuis.nu>"]
+description = "Solutions for Advent of Code"
+authors = [{ name = "Dennis Bakhuis", email = "git@bakhuis.nu" }]
 license = "MIT"
 readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "ipykernel>=7.4.0",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.12"
-ipykernel = "^6.29.5"
+[project.scripts]
+aoc = "aoc.tools.runner:main"
 
-[tool.poetry.group.dev.dependencies]
-pre-commit = "^4.0.1"
-pytest = "^8.3.4"
-coverage = "^7.6.9"
-pytest-cov = "^6.0.0"
-snakeviz = "^2.2.2"
+[dependency-groups]
+dev = [
+    "coverage>=7.18.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "snakeviz>=2.2.2",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "aoc"
+module-root = "src"
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]
@@ -30,7 +40,6 @@ filterwarnings = ["ignore::DeprecationWarning"]
 [tool.ruff]
 line-length = 100
 indent-width = 4
-target-version = "py310"
 src = ["src"]
 
 [tool.ruff.lint]
@@ -45,3 +54,6 @@ quote-style = "double"
 indent-style = "space"
 skip-magic-trailing-comma = false
 line-ending = "auto"
+
+[tool.ruff.lint.per-file-ignores]
+"**/scratchbook/*.ipynb" = ["D"]

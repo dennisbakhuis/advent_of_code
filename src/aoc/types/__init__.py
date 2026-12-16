@@ -1,24 +1,18 @@
-"""Types used in in AoC."""
+"""Types used in AoC."""
 
-from .coordinate import Coordinate
+from .coordinate import DIAGONAL, ORTHOGONAL, SURROUNDING, Coordinate
 from .direction import Direction
-from .general_types import (
-    AdjacencyMap,
-    DijkstraPathTree,
-    DijkstraScoringFunction,
-    DijkstraDirectionScoringFunction,
-    DijkstraDirectionPathTree,
-)
-from .textmap import TextMap
-
+from .disjoint_set import DisjointSet
+from .general_types import Bounds
+from .grid import Grid
 
 __all__ = [
-    "AdjacencyMap",
+    "DIAGONAL",
+    "ORTHOGONAL",
+    "SURROUNDING",
+    "Bounds",
     "Coordinate",
-    "DijkstraPathTree",
-    "DijkstraScoringFunction",
-    "DijkstraDirectionPathTree",
-    "DijkstraDirectionScoringFunction",
     "Direction",
-    "TextMap",
+    "DisjointSet",
+    "Grid",
 ]

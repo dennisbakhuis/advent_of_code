@@ -1,34 +1,27 @@
-"""Test examples from all Advent of Code puzzles."""
+"""
+Test the examples of all Advent of Code puzzles.
 
-from pathlib import Path
-import importlib.util
+Every part runs on its example data and is compared with the stored answer. Set the
+environment variable AOC_CHECK_INPUTS=1 to also check the answers on the real inputs.
+"""
+
 import os
+from pathlib import Path
 
 import pytest
 
+from aoc.tools.runner import run_puzzle
 
-python_puzzles = list(sorted(Path("src").glob("20*/python/day*.py")))
-
-
-def import_file_as_module(path):
-    """Import a Python file as a module."""
-    filename = os.path.basename(path)
-    module_name = os.path.splitext(filename)[0]
-    spec = importlib.util.spec_from_file_location(module_name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+python_puzzles = sorted(Path("src").glob("20*/python/day*.py"))
+kinds = ("example", "input") if os.environ.get("AOC_CHECK_INPUTS") else ("example",)
 
 
-@pytest.mark.parametrize("puzzle_path", python_puzzles)
-def test_puzzle(puzzle_path: Path) -> None:
-    """Test all AoC puzzles."""
-    module = import_file_as_module(puzzle_path)
-
-    if hasattr(module, "example_file"):
-        assert module.part1(module.example_file) == module.ANSWER_EXAMPLE_PART_1
-        assert module.part2(module.example_file) == module.ANSWER_EXAMPLE_PART_2
-
-    elif hasattr(module, "example_file_1"):
-        assert module.part1(module.example_file_1) == module.ANSWER_EXAMPLE_PART_1
-        assert module.part2(module.example_file_2) == module.ANSWER_EXAMPLE_PART_2
+@pytest.mark.parametrize("part", [1, 2])
+@pytest.mark.parametrize("puzzle_path", python_puzzles, ids=lambda path: path.stem)
+def test_puzzle(puzzle_path: Path, part: int) -> None:
+    """Test one part of a puzzle; parts without a stored answer only need to run."""
+    for outcome in run_puzzle(puzzle_path, parts=(part,), kinds=kinds):
+        assert outcome.status in ("ok", "unchecked"), (
+            f"{outcome.puzzle} part {outcome.part} ({outcome.kind}): "
+            f"{outcome.error or outcome.answer!r}, expected {outcome.expected!r}"
+        )

@@ -5,14 +5,13 @@ from pathlib import Path
 
 import aoc  # AoC helpers
 
-
 YEAR = 2024
 DAY = 11
 
 
 def get_stones(input_file: Path) -> tuple[int, ...]:
     """Get the stones from the input file."""
-    return tuple(int(stone) for stone in aoc.Loader(input_file).as_string().split())
+    return tuple(int(stone) for stone in aoc.Loader(input_file).text().split())
 
 
 @cache
@@ -47,10 +46,8 @@ def stones_after_blinks(stone, number_of_blinks):
     return sum(stones.values())
 
 
-def part1(input_file: Path) -> int:
+def part1(input_file: Path, number_of_blinks: int = 25) -> int:
     """Solution 2024 / day 11 part 1."""
-    number_of_blinks = 6 if "example" in input_file.stem else 25
-
     stones = get_stones(input_file)
     n_splits = sum(stones_after_blinks(stone, number_of_blinks) for stone in stones)
 
@@ -70,29 +67,12 @@ def part2(input_file: Path) -> int:
 example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
+EXAMPLE_KWARGS_PART_1 = {"number_of_blinks": 6}
+
 ANSWER_EXAMPLE_PART_1 = 22
 ANSWER_EXAMPLE_PART_2 = 65601038650482
 ANSWER_INPUT_PART_1 = 187738
 ANSWER_INPUT_PART_2 = 223767210249237
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

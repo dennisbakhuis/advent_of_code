@@ -4,14 +4,13 @@ from pathlib import Path
 
 import aoc  # AoC helpers
 
-
 YEAR = 2024
 DAY = 1
 
 
 def part1(file_path: Path) -> int:
     """Compute the sum of distances between paired numbers in a data file."""
-    lines = aoc.Loader(file_path).as_lines()
+    lines = aoc.Loader(file_path).lines()
 
     left, right = zip(*(map(int, line.split()) for line in lines), strict=True)
     distance = (abs(y - x) for x, y in zip(sorted(left), sorted(right), strict=True))
@@ -21,7 +20,7 @@ def part1(file_path: Path) -> int:
 
 def part2(file_path: Path) -> int:
     """Compute the sum of similarity scores of paired numbers in a data file."""
-    lines = aoc.Loader(file_path).as_lines()
+    lines = aoc.Loader(file_path).lines()
 
     left, right = zip(*(map(int, line.split()) for line in lines), strict=True)
 
@@ -41,23 +40,4 @@ ANSWER_INPUT_PART_1 = 2904518
 ANSWER_INPUT_PART_2 = 18650129
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    # assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    # assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    # assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    # assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

@@ -1,11 +1,10 @@
 """AoC 2024 - Day 14."""
 
-from pathlib import Path
 import math
 import time as sleep
+from pathlib import Path
 
 import aoc  # AoC helpers
-
 
 YEAR = 2024
 DAY = 14
@@ -57,13 +56,37 @@ def divide_in_quadrants(
     return tuple(map(len, quadrants.values()))
 
 
-def part1(input_file: Path) -> int:
+def has_line(positions: set[tuple[int, int]], length: int) -> bool:
+    """
+    Check if the positions contain a horizontal or vertical line.
+
+    Only positions where a line starts are followed, so every line is walked once.
+
+    Parameters
+    ----------
+    positions : set[tuple[int, int]]
+        The occupied positions.
+    length : int
+        The minimal number of positions in a row.
+
+    Returns
+    -------
+    bool
+        True if there is at least one line of the given length.
+    """
+    for x, y in positions:
+        for dx, dy in ((1, 0), (0, 1)):
+            if (x - dx, y - dy) in positions:
+                continue
+            if all((x + i * dx, y + i * dy) in positions for i in range(1, length)):
+                return True
+
+    return False
+
+
+def part1(input_file: Path, dimensions: tuple[int, int] = BATHROOM_DIMENTIONS) -> int:
     """Solution 2024 / day 14 part 1."""
-    robot_start_positions = aoc.Loader(input_file).as_list_of_integers()
-    if "input" in input_file.stem:
-        dimensions = BATHROOM_DIMENTIONS
-    else:
-        dimensions = EXAMPLE_DIMENTIONS
+    robot_start_positions = aoc.Loader(input_file).int_rows()
 
     time = 100
     robots = tuple(robot_start_positions)
@@ -79,7 +102,7 @@ def part1(input_file: Path) -> int:
 
 def part2(input_file: Path) -> int:
     """Solution 2024 / day 14 part 2."""
-    robot_start_positions = aoc.Loader(input_file).as_list_of_integers()
+    robot_start_positions = aoc.Loader(input_file).int_rows()
     if "input" in input_file.stem:
         dimensions = BATHROOM_DIMENTIONS
     else:
@@ -90,11 +113,12 @@ def part2(input_file: Path) -> int:
     for ix in range(1, time + 1):
         robots = tuple(move(*robot, *dimensions) for robot in robots)
 
-        found_lines = aoc.grid.find_lines((robot[:2] for robot in robots), 10)
+        positions = {robot[:2] for robot in robots}
 
-        if found_lines:
-            tm = aoc.TextMap.empty(*dimensions)
-            tm.set_many((robot[:2] for robot in robots), "*")
+        if has_line(positions, 10):
+            tm = aoc.Grid.from_points(
+                positions, mark="*", fill=" ", width=dimensions[0], height=dimensions[1]
+            )
             print(f"Time: {ix}")
             tm.show()
             print()
@@ -109,29 +133,12 @@ def part2(input_file: Path) -> int:
 example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
+EXAMPLE_KWARGS_PART_1 = {"dimensions": EXAMPLE_DIMENTIONS}
+
 ANSWER_EXAMPLE_PART_1 = 12
 ANSWER_EXAMPLE_PART_2 = 7344
 ANSWER_INPUT_PART_1 = 211773366
 ANSWER_INPUT_PART_2 = 7344
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

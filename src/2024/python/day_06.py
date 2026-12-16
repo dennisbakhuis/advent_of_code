@@ -3,8 +3,7 @@
 from pathlib import Path
 
 import aoc  # AoC helpers
-from aoc.types import Direction, Coordinate
-
+from aoc.types import Coordinate, Direction
 
 YEAR = 2024
 DAY = 6
@@ -22,7 +21,7 @@ def do_patrol(
 
     Parameters
     ----------
-    location : tuple[int, int, aoc.grid.Direction]
+    location : tuple[int, int, Direction]
         Starting position and direction.
     obstacles : set[Coordinate]
         Obstacle locations.
@@ -49,19 +48,15 @@ def do_patrol(
         if (x, y, direction) in locations:
             return None
 
-        if (
-            (direction == Direction.UP and (x, y - 1) in obstacle_list)
-            or (direction == Direction.RIGHT and (x + 1, y) in obstacle_list)
-            or (direction == Direction.DOWN and (x, y + 1) in obstacle_list)
-            or (direction == Direction.LEFT and (x - 1, y) in obstacle_list)
-        ):
+        dx, dy = direction
+        if (x + dx, y + dy) in obstacle_list:
             direction = direction.turn_right()
             continue
 
         locations.add((x, y, direction))
-        x, y = direction.move(x, y)
+        x, y = x + dx, y + dy
 
-    return set([p[:2] for p in locations])
+    return {p[:2] for p in locations}
 
 
 def part1(file_path: Path) -> int:
@@ -70,7 +65,7 @@ def part1(file_path: Path) -> int:
 
     Parameters
     ----------
-    textmap : aoc.TextMap
+    textmap : Grid
         The map input.
 
     Returns
@@ -78,12 +73,12 @@ def part1(file_path: Path) -> int:
     int
         Number of visited locations.
     """
-    textmap = aoc.Loader(file_path).as_textmap()
+    textmap = aoc.Loader(file_path).grid()
 
     (cx, cy) = textmap.find("^")
     locations = do_patrol(
         location=(cx, cy, Direction.UP),
-        obstacles=set(textmap.find_all("#")),
+        obstacles=textmap.find_all("#"),
         width=textmap.width,
         height=textmap.height,
     )
@@ -96,7 +91,7 @@ def part2(file_path: Path) -> int:
 
     Parameters
     ----------
-    textmap : aoc.TextMap
+    textmap : Grid
         The map input.
 
     Returns
@@ -104,10 +99,10 @@ def part2(file_path: Path) -> int:
     int
         Count of obstacles causing a loop.
     """
-    textmap = aoc.Loader(file_path).as_textmap()
+    textmap = aoc.Loader(file_path).grid()
 
     (cx, cy) = textmap.find("^")
-    obstacles = set(textmap.find_all("#"))
+    obstacles = textmap.find_all("#")
     locations = do_patrol(
         location=(cx, cy, Direction.UP),
         obstacles=obstacles,
@@ -143,23 +138,4 @@ ANSWER_INPUT_PART_1 = 5177
 ANSWER_INPUT_PART_2 = 1686
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

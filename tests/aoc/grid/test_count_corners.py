@@ -7,6 +7,7 @@ connected unit squares under the "minecraft" style.
 """
 
 import pytest
+
 from aoc.grid import count_corners
 
 

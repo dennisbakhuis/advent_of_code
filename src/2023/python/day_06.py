@@ -1,11 +1,10 @@
 """AoC 2023 - Day 6."""
 
-from pathlib import Path
-import re
 import math
+import re
+from pathlib import Path
 
 import aoc  # AoC helpers
-
 
 YEAR = 2023
 DAY = 6
@@ -13,7 +12,7 @@ DAY = 6
 
 def get_time_distance(input_file: Path) -> tuple[list[int], list[int]]:
     """Get time and distance from input file."""
-    lines = aoc.Loader(input_file).as_lines()
+    lines = aoc.Loader(input_file).lines()
 
     time, distance = [tuple(int(x) for x in re.findall(r"\d+", line)) for line in lines]
 
@@ -74,23 +73,4 @@ ANSWER_INPUT_PART_1 = 4811940
 ANSWER_INPUT_PART_2 = 30077773
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

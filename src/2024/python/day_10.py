@@ -1,11 +1,10 @@
 """AoC 2024 - Day 10."""
 
-from pathlib import Path
 from collections import deque
+from pathlib import Path
 
 import aoc  # AoC helpers
-from aoc.types import TextMap
-
+from aoc.types import Grid
 
 YEAR = 2024
 DAY = 10
@@ -17,7 +16,7 @@ simple_map = """0123
 9876"""
 
 
-def get_trails(textmap: TextMap) -> set[tuple[str]]:
+def get_trails(textmap: Grid) -> set[tuple[str]]:
     """
     Get all trails from the textmap.
 
@@ -34,14 +33,14 @@ def get_trails(textmap: TextMap) -> set[tuple[str]]:
         while queue:
             trail = queue.popleft()
             position = trail[-1]
-            current_height = textmap.get(position)
+            current_height = textmap[position]
 
             if current_height == "9":
                 trails.add(tuple(trail))
                 continue
 
-            for surround in aoc.grid.surrounding(position, bounds=textmap.bounds):
-                if textmap.get(surround) == str(int(current_height) + 1):
+            for surround in textmap.neighbors(position):
+                if textmap[surround] == str(int(current_height) + 1):
                     queue.append(trail + [surround])
 
     return trails
@@ -49,18 +48,18 @@ def get_trails(textmap: TextMap) -> set[tuple[str]]:
 
 def part1(input_file: Path) -> int:
     """Solution 2024 / day 10 part 1."""
-    textmap = aoc.Loader(input_file).as_textmap()
-    # textmap = aoc.TextMap(simple_map.split("\n"))
+    textmap = aoc.Loader(input_file).grid()
+    # textmap = Grid.from_text(simple_map)
     trails = get_trails(textmap)
 
-    start_to_trailheads = set([(x[0], x[-1]) for x in trails])
+    start_to_trailheads = {(x[0], x[-1]) for x in trails}
 
     return len(start_to_trailheads)
 
 
 def part2(input_file: Path) -> int:
     """Solution 2024 / day 10 part 2."""
-    textmap = aoc.Loader(input_file).as_textmap()
+    textmap = aoc.Loader(input_file).grid()
     trails = get_trails(textmap)
 
     return len(trails)
@@ -75,23 +74,4 @@ ANSWER_INPUT_PART_1 = 430
 ANSWER_INPUT_PART_2 = 928
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    # assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

@@ -1,12 +1,11 @@
 """AoC 2024 - Day 7."""
 
-from pathlib import Path
 import operator
+from collections.abc import Callable
 from itertools import product
-from typing import Callable
+from pathlib import Path
 
 import aoc  # AoC helpers
-
 
 YEAR = 2024
 DAY = 7
@@ -49,7 +48,7 @@ def calculate_product_of_operators(values: list[int], operators: list[Callable])
 
 def part1(data_file: Path) -> int:
     """Find missing operators."""
-    lines = aoc.Loader(data_file).as_lines()
+    lines = aoc.Loader(data_file).lines()
     equations = {
         int(line.split(":")[0]): [int(x) for x in line.split(":")[1].split()] for line in lines
     }
@@ -73,7 +72,7 @@ def concatenate(a: int, b: int) -> int:
 
 def part2(data_file: Path) -> int:
     """Find missing operators including concatenate."""
-    lines = aoc.Loader(data_file).as_lines()
+    lines = aoc.Loader(data_file).lines()
     equations = {
         int(line.split(":")[0]): [int(x) for x in line.split(":")[1].split()] for line in lines
     }
@@ -99,23 +98,4 @@ ANSWER_INPUT_PART_1 = 12940396350192
 ANSWER_INPUT_PART_2 = 106016735664498
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

@@ -25,6 +25,6 @@ endif
 
 $(YEAR): $(DAY)
 	mkdir -p $(dir $(OUTPUT))
-	test -f $(OUTPUT) || python3 $(GENERATE_SCRIPT) $(TEMPLATE) $(OUTPUT) $(YEAR) $(DAY)
+	test -f $(OUTPUT) || uv run python $(GENERATE_SCRIPT) $(TEMPLATE) $(OUTPUT) $(YEAR) $(DAY)
 test:
-	pytest --cov-report term-missing --cov=src/aoc
+	uv run pytest --cov-report term-missing --cov=src/aoc

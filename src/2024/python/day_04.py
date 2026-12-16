@@ -2,9 +2,7 @@
 
 from pathlib import Path
 
-import aoc
-import aoc.constants  # AoC helpers
-
+import aoc  # AoC helpers
 
 YEAR = 2024
 DAY = 4
@@ -19,16 +17,13 @@ def part1(data_file: Path) -> int:
     data_file : pathlib.Path
         Path to the file containing pairs of integers.
     """
-    textmap = aoc.Loader(data_file).as_textmap()
-    padded = textmap.pad(3, ".")
-    word_start_locations = padded.find_all("X")
+    grid = aoc.Loader(data_file).grid()
+    word_start_locations = grid.find_all("X")
 
     count = 0
-    directions = aoc.constants.ADJACENCY_DELTAS_WITH_DIAGONALS
-
-    for x, y in word_start_locations:
-        for dx, dy in directions:
-            word = "".join([padded.get(x + i * dx, y + i * dy) for i in range(4)])
+    for start in word_start_locations:
+        for direction in aoc.SURROUNDING:
+            word = "".join(grid[position] for position in grid.ray(start, direction, length=4))
             if word == "XMAS":
                 count += 1
 
@@ -44,13 +39,14 @@ def part2(data_file: Path) -> int:
     data_file : pathlib.Path
         Path to the file containing pairs of integers.
     """
-    textmap = aoc.Loader(data_file).as_textmap()
+    grid = aoc.Loader(data_file).grid()
 
     count = 0
-    for x in range(textmap.width - 2):
-        for y in range(textmap.height - 2):
+    for x in range(grid.width - 2):
+        for y in range(grid.height - 2):
             letters = "".join(
-                textmap.get_many([(x, y), (x, y + 2), (x + 1, y + 1), (x + 2, y), (x + 2, y + 2)])
+                grid[position]
+                for position in [(x, y), (x, y + 2), (x + 1, y + 1), (x + 2, y), (x + 2, y + 2)]
             )
 
             if letters in ["MSAMS", "SMASM", "SSAMM", "MMASS"]:
@@ -68,23 +64,4 @@ ANSWER_INPUT_PART_1 = 2401
 ANSWER_INPUT_PART_2 = 1822
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))

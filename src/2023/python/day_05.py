@@ -2,23 +2,20 @@
 
 from pathlib import Path
 
-
 import aoc  # AoC helpers
-
 
 YEAR = 2023
 DAY = 5
 
 
-def parse_seeds_and_mappings(input_file: Path) -> tuple[tuple[int], tuple[tuple[tuple[int]]]]:
+def parse_seeds_and_mappings(input_file: Path) -> tuple[list[int], list[list[tuple[int, ...]]]]:
     """Parse the seeds and mappings from the input file."""
-    parts = aoc.Loader(input_file).as_multiple_parts_of_lines()
+    seeds_block, *mapping_blocks = aoc.Loader(input_file).blocks()
 
-    seeds = tuple(int(value) for value in parts[0][0].split(":")[1].split())
-    mappings = tuple(
-        tuple(tuple(int(value) for value in line.split()) for line in part[1:])
-        for part in parts[1:]
-    )
+    seeds = aoc.ints(seeds_block)
+    mappings = [
+        [tuple(aoc.ints(line)) for line in block.splitlines()[1:]] for block in mapping_blocks
+    ]
 
     return seeds, mappings
 
@@ -44,45 +41,36 @@ def part1(input_file: Path) -> int:
 
 
 def part2(input_file: Path) -> int:
-    """Solution 2023 / day 5 part 2."""
+    """
+    Solution 2023 / day 5 part 2.
+
+    The seed ranges are far too large to map seed by seed, so whole ranges are mapped. A
+    range is cut into the part that overlaps a mapping (which is shifted) and the parts
+    that do not (which try the next line of the mapping).
+    """
     seeds, mappings = parse_seeds_and_mappings(input_file)
+    ranges = aoc.number.ranges
 
-    seed_ranges = set(
-        (start, start + length - 1) for start, length in zip(seeds[0::2], seeds[1::2], strict=True)
-    )
+    current_ranges = [
+        range(start, start + length) for start, length in zip(seeds[0::2], seeds[1::2], strict=True)
+    ]
+    for mapping in mappings:
+        mapped_ranges = []
+        for destination_start, source_start, length in mapping:
+            source_range = range(source_start, source_start + length)
+            for current_range in current_ranges:
+                overlap = ranges.intersect(current_range, source_range)
+                if overlap:
+                    mapped_ranges.append(ranges.shift(overlap, destination_start - source_start))
 
-    map_ranges = tuple(
-        tuple(
-            (
-                (destination_start, destination_start + length - 1),
-                (source_start, source_start + length - 1),
-            )
-            for destination_start, source_start, length in mapping
-        )
-        for mapping in mappings
-    )
+            current_ranges = [
+                piece
+                for current_range in current_ranges
+                for piece in ranges.subtract(current_range, source_range)
+            ]
+        current_ranges += mapped_ranges
 
-    location_ranges = set()
-    for seed_range in seed_ranges:
-        current_ranges = {seed_range}
-        for mapping in map_ranges:
-            processed_ranges = set()
-
-            for destination_range, source_range in mapping:
-                non_overlapping = set()
-                for current_range in current_ranges:
-                    new_overlapping, new_non_overlapping = aoc.number.overlap(
-                        input_range=current_range,
-                        other_range=source_range,
-                        translate_range=destination_range,
-                    )
-                    processed_ranges |= new_overlapping
-                    non_overlapping |= new_non_overlapping
-                current_ranges = non_overlapping
-            current_ranges |= processed_ranges
-        location_ranges |= current_ranges
-
-    return min(start for start, _ in location_ranges)
+    return min(location_range.start for location_range in current_ranges)
 
 
 example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
@@ -94,23 +82,4 @@ ANSWER_INPUT_PART_1 = 282277027
 ANSWER_INPUT_PART_2 = 11554135
 
 if __name__ == "__main__":
-    title_line = f"Solutions for day {DAY} of year {YEAR}."
-    print(title_line + "\n" + "-" * len(title_line))
-
-    # --- Part One ---
-
-    print(f"Solution (example) part 1: {part1(example_file)}")
-    assert part1(example_file) == ANSWER_EXAMPLE_PART_1
-
-    print(f"Solution (input) part 1: {part1(input_file)}")
-    assert part1(input_file) == ANSWER_INPUT_PART_1
-
-    # # --- Part Two ---
-
-    print(f"Solution (example) part 2: {part2(example_file)}")
-    assert part2(example_file) == ANSWER_EXAMPLE_PART_2
-
-    print(f"Solution (input) part 2: {part2(input_file)}")
-    assert part2(input_file) == ANSWER_INPUT_PART_2
-
-    print()
+    raise SystemExit(aoc.tools.runner.main([__file__]))
