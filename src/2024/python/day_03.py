@@ -56,7 +56,7 @@ def part2(data_file: Path) -> int:
         command = match[1]
         if command.startswith("mul(") and do_multiply:
             pattern = r"mul\((\d+),(\d+)\)"
-            a, b = re.match(pattern, command).groups()
+            a, b = re.findall(pattern, command)[0]
             products.append(int(a) * int(b))
         elif command.startswith("don"):
             do_multiply = False

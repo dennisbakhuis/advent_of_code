@@ -9,7 +9,7 @@ YEAR = 2024
 DAY = 19
 
 
-def get_stock_and_designs(input_file: Path) -> tuple[dict[str, str], list[str]]:
+def get_stock_and_designs(input_file: Path) -> tuple[tuple[str, ...], list[str]]:
     """Get sorted towel_stock and designs from input file."""
     towel_stock_raw, designs_raw = aoc.Loader(input_file).blocks()
     designs = designs_raw.splitlines()

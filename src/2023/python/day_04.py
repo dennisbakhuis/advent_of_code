@@ -12,7 +12,7 @@ DAY = 4
 REGEX_GET_NUMBERS = re.compile(r":(.*)\|(.*)")
 
 
-def parse_cards(lines: list[str]) -> tuple[int, tuple[int, set[str], set[str]]]:
+def parse_cards(lines: list[str]) -> tuple[tuple[set[str], set[str]], ...]:
     """Parse the cards from the input lines."""
     return tuple(
         (set(left.split()), set(right.split()))

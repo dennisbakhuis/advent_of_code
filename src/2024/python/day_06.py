@@ -82,6 +82,7 @@ def part1(file_path: Path) -> int:
         width=textmap.width,
         height=textmap.height,
     )
+    assert locations is not None
     return len(locations)
 
 
@@ -110,6 +111,7 @@ def part2(file_path: Path) -> int:
         height=textmap.height,
     )
 
+    assert locations is not None
     creates_a_loop = 0
     for location in locations:
         if location in obstacles or location == (cx, cy):

@@ -4,16 +4,16 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import aoc  # AoC helpers
-from aoc.types import Coordinate
+from aoc.types import Coordinate, Point
 
 YEAR = 2024
 DAY = 20
 
 
 def find_shortcuts_on_path(
-    path: Iterable[Coordinate],
-    directions: Iterable[Coordinate] = [(2, 0), (-2, 0), (0, 2), (0, -2)],
-) -> list[Coordinate]:
+    path: Iterable[Point],
+    directions: Iterable[Point] = ((2, 0), (-2, 0), (0, 2), (0, -2)),
+) -> list[tuple[int, int]]:
     """Find index pairs on the path that are directions apart."""
     coord_to_index = {coord: i for i, coord in enumerate(path)}
 
@@ -51,9 +51,7 @@ def part1(input_file: Path) -> int:
     return at_least_100
 
 
-def find_shortcuts_within_radius(
-    path: list[tuple[int, int]], max_steps: int
-) -> list[tuple[int, int]]:
+def find_shortcuts_within_radius(path: Iterable[Point], max_steps: int) -> list[tuple[int, int]]:
     """Find index pairs on the path reachable within max_steps."""
     directions = []
     for dx in range(-max_steps, max_steps + 1):

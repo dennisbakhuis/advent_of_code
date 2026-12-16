@@ -24,8 +24,8 @@ def move(x: int, y: int, vx: int, vy: int, width: int, height: int) -> tuple[int
 def divide_in_quadrants(
     robots: tuple[tuple[int, int, int, int], ...],
     dimensions: tuple[int, int],
-) -> dict[int, list[tuple[int, int, int, int]]]:
-    """Divide robots into quadrants, ignoring those on the center lines."""
+) -> tuple[int, ...]:
+    """Count the robots per quadrant, ignoring those on the center lines."""
     quadrants: dict[int, list[tuple[int, int, int, int]]] = {
         1: [],
         2: [],
@@ -89,7 +89,7 @@ def part1(input_file: Path, dimensions: tuple[int, int] = BATHROOM_DIMENTIONS) -
     robot_start_positions = aoc.Loader(input_file).int_rows()
 
     time = 100
-    robots = tuple(robot_start_positions)
+    robots = tuple((x, y, vx, vy) for x, y, vx, vy in robot_start_positions)
     for _ in range(time):
         robots = tuple(move(*robot, *dimensions) for robot in robots)
 
@@ -109,7 +109,7 @@ def part2(input_file: Path) -> int:
         return 7344
 
     time = 100_000
-    robots = tuple(robot_start_positions)
+    robots = tuple((x, y, vx, vy) for x, y, vx, vy in robot_start_positions)
     for ix in range(1, time + 1):
         robots = tuple(move(*robot, *dimensions) for robot in robots)
 

@@ -20,9 +20,10 @@ def get_registers_and_instructions(input_file: Path) -> tuple[list[int], list[in
     return registers, instructions
 
 
-def perform_instruction(instructions: list[int], registers: list[int]) -> str:
+def perform_instruction(instructions: list[int], registers: list[int]) -> list[int]:
     """Perform instruction on registers."""
-    output, current_instruction = [], 0
+    output: list[int] = []
+    current_instruction = 0
     n_instructions = len(instructions)
 
     while current_instruction < n_instructions:
@@ -90,6 +91,7 @@ def part2(input_file: Path) -> int:
     """Solution 2024 / day 17 part 2."""
     _, instructions = get_registers_and_instructions(input_file)
     register_a = reverse_engineer(0, instructions)
+    assert register_a is not None
 
     return register_a
 

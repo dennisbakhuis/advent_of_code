@@ -10,7 +10,7 @@ YEAR = 2023
 DAY = 6
 
 
-def get_time_distance(input_file: Path) -> tuple[list[int], list[int]]:
+def get_time_distance(input_file: Path) -> tuple[tuple[int, ...], tuple[int, ...]]:
     """Get time and distance from input file."""
     lines = aoc.Loader(input_file).lines()
 

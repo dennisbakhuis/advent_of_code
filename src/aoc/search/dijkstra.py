@@ -61,7 +61,7 @@ def dijkstra[S: Hashable](
 
     distances = dict.fromkeys(sources, 0)
     previous: dict[S, S] = {}
-    all_previous: dict[S, list[S]] | None = {} if all_paths else None
+    all_previous: dict[S, list[S]] = {}
     ends: list[S] = []
 
     # The counter breaks ties, so two states are never compared with each other. States
@@ -103,4 +103,4 @@ def dijkstra[S: Hashable](
             elif all_paths and new_distance == known:
                 all_previous[following].append(state)
 
-    return SearchResult(distances, previous, ends, all_previous)
+    return SearchResult(distances, previous, ends, all_previous if all_paths else None)

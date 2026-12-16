@@ -64,6 +64,8 @@ class Outcome:
 def load_puzzle(path: Path) -> ModuleType:
     """Import a puzzle file as a module."""
     spec = importlib.util.spec_from_file_location(path.stem, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load {path}.")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

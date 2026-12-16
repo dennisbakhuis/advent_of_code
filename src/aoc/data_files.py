@@ -1,9 +1,19 @@
 """Object to hold AoC data files."""
 
 import os
+import re
 from pathlib import Path
+from typing import Any
 
 _RELATIVE_BASE_PATH = Path(os.environ.get("AOC_BASE_PATH", Path(__file__).parent.parent))
+_DATA_PATH = Path(os.environ.get("AOC_DATA_PATH", Path(__file__).parent.parent.parent / "data"))
+
+_DAY_FOLDER = re.compile(r"^day(\d{2})$")
+
+
+def day_folder(data_path: Path, year: int, day: int) -> Path:
+    """Return the folder of a puzzle day, for example data/2024/day05."""
+    return data_path / str(year) / f"day{int(day):02}"
 
 
 class _DataPaths(dict):
@@ -14,68 +24,61 @@ class _DataPaths(dict):
     That way a fresh puzzle file can be imported (and tested) before the data is there.
     """
 
-    def __init__(self, base_path: Path, kind: str):
+    def __init__(self, data_path: Path, filename: str):
         """Remember where missing files would be."""
         super().__init__()
-        self._base_path = base_path
-        self._kind = kind
+        self._data_path = data_path
+        self._filename = filename
 
     def __missing__(self, key: tuple[int, int]) -> Path:
         """Return the expected path of a day without data."""
         year, day = key
-        return self._base_path / str(year) / "data" / f"day_{int(day):02}_{self._kind}.txt"
+        return day_folder(self._data_path, year, day) / self._filename
 
 
 class DataFiles:
     """
     Object to hold the AoC data files.
 
-    The base path can be changed with the AOC_BASE_PATH environment variable, by default it
-    is the src folder of this repository.
+    Every puzzle has its own folder, data/<year>/day<DD>/, with input.txt, example.txt (or
+    example_1.txt, example_2.txt, ... when a puzzle has more examples) and the puzzle text.
+    The data path can be changed with the AOC_DATA_PATH environment variable, by default it
+    is the data folder of this repository.
     """
 
-    def __init__(self, base_path: Path = _RELATIVE_BASE_PATH):
+    def __init__(self, data_path: Path = _DATA_PATH):
         """Initialize the object."""
-        self._base_path = base_path
+        self._data_path = data_path
         self._get_input_files()
         self._get_example_files()
 
+    def _days(self):
+        """Yield (year, day, folder) for every day folder."""
+        for folder in sorted(self._data_path.glob("*/day*")):
+            match = _DAY_FOLDER.match(folder.name)
+            if folder.is_dir() and folder.parent.name.isdigit() and match:
+                yield int(folder.parent.name), int(match.group(1)), folder
+
     def _get_input_files(self):
         """Get the input files."""
-        input_files = list(self._base_path.glob("**/data/*_input.txt"))
-        self.input_files = _DataPaths(self._base_path, "input")
+        self.input_files = _DataPaths(self._data_path, "input.txt")
 
-        for input_file in input_files:
-            year = int(input_file.parent.parent.name)
-            day = int(input_file.stem[4:].split("_")[0])
-            self.input_files[(year, day)] = input_file
+        for year, day, folder in self._days():
+            if (folder / "input.txt").exists():
+                self.input_files[(year, day)] = folder / "input.txt"
 
     def _get_example_files(self):
         """Get the example files."""
-        example_files = list(self._base_path.glob("**/data/*_example*.txt"))
-        self.example_files: dict[tuple[int, int], Path | dict[int, Path]] = _DataPaths(
-            self._base_path, "example"
-        )
+        self.example_files: dict[tuple[int, int], Any] = _DataPaths(self._data_path, "example.txt")
 
-        for example_file in example_files:
-            year = int(example_file.parent.parent.name)
-            day = int(example_file.stem[4:].split("_")[0])
-
-            n_files_for_day = len(
-                [
-                    f
-                    for f in example_files
-                    if f.stem.startswith(f"day_{day:02}") and f.parent.parent.name == str(year)
-                ]
-            )
-
-            if n_files_for_day > 1:
-                number = int(example_file.stem.split("example_")[1])
-                example_list: dict[int, Path] = self.example_files.get((year, day), {})  # type: ignore
-                example_list[number] = example_file
-                self.example_files[(year, day)] = example_list
-            else:
-                self.example_files[(year, day)] = example_file
+        for year, day, folder in self._days():
+            numbered = {
+                int(path.stem.split("_")[1]): path for path in folder.glob("example_[0-9]*.txt")
+            }
+            if numbered:
+                self.example_files[(year, day)] = dict(sorted(numbered.items()))
+            elif (folder / "example.txt").exists():
+                self.example_files[(year, day)] = folder / "example.txt"
 
     def show_data_files(self):
         """Show the data files."""

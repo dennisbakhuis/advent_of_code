@@ -101,7 +101,7 @@ def test_graph(maze: Grid):
     """Test that the graph links the open cells and works with bfs."""
     graph = maze.graph()
     assert set(graph) == {(1, 1), (2, 1), (3, 1), (1, 2), (3, 2)}
-    assert set(graph[1, 1]) == {(2, 1), (1, 2)}
+    assert set(graph[Coordinate(1, 1)]) == {(2, 1), (1, 2)}
     assert bfs(maze.find("S"), graph, maze.find("E")).cost == 3
 
 
@@ -109,8 +109,8 @@ def test_graph_with_edge_rule():
     """Test that an edge rule removes steps, for example only climbing by one."""
     heights = Grid.from_text("0123\n9994", int)
     graph = heights.graph(walls=(), edge=lambda a, b: heights[b] == heights[a] + 1)
-    assert bfs((0, 0), graph, (3, 1)).cost == 4
-    assert graph[2, 0] == [(3, 0)]
+    assert bfs(Coordinate(0, 0), graph, Coordinate(3, 1)).cost == 4
+    assert graph[Coordinate(2, 0)] == [(3, 0)]
 
 
 def test_regions():

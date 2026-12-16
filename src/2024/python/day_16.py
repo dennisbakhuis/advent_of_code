@@ -50,7 +50,9 @@ def find_best_routes(input_file: Path) -> SearchResult[State]:
 
 def part1(input_file: Path) -> int:
     """Solution 2024 / day 16 part 1."""
-    return find_best_routes(input_file).cost
+    cost = find_best_routes(input_file).cost
+    assert cost is not None
+    return cost
 
 
 def part2(input_file: Path) -> int:

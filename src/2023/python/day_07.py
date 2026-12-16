@@ -23,7 +23,7 @@ def hand_sorter(
     hand: str,
     card_order: str,
     jokers: bool = False,
-) -> tuple[tuple[int], tuple[int]]:
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
     """Sort key for hands."""
     if jokers and "J" in hand:
         highest = max(

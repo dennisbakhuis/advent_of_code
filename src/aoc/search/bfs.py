@@ -48,7 +48,7 @@ def bfs[S: Hashable](
 
     distances = dict.fromkeys(sources, 0)
     previous: dict[S, S] = {}
-    all_previous: dict[S, list[S]] | None = {} if all_paths else None
+    all_previous: dict[S, list[S]] = {}
     ends: list[S] = []
     queue = deque(sources)
     limit = None
@@ -79,4 +79,4 @@ def bfs[S: Hashable](
             elif all_paths and known == distance:
                 all_previous[following].append(state)
 
-    return SearchResult(distances, previous, ends, all_previous)
+    return SearchResult(distances, previous, ends, all_previous if all_paths else None)

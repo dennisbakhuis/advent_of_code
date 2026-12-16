@@ -47,6 +47,8 @@ def get_first_digit(
                 if name[::-1] in buffer:
                     return digit
 
+    raise ValueError(f"No digit found in {line!r}.")
+
 
 def part1(input_file: Path, use_words: bool = False) -> int:
     """Solution day 1 part 1."""

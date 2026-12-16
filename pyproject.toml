@@ -7,11 +7,15 @@ license = "MIT"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.29.0",
     "ipykernel>=7.4.0",
+    "markdownify>=1.2.4",
 ]
 
 [project.scripts]
 aoc = "aoc.tools.runner:main"
+aoc-fetch = "aoc.tools.fetch:main"
 
 [dependency-groups]
 dev = [

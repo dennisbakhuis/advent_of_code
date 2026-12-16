@@ -17,38 +17,33 @@ def mock_data_structure(tmp_path: Path):
     Structure:
     tmp_path/
         2022/
-            data/
-                day_01_input.txt
-                day_01_example.txt
-                day_02_input.txt
-                day_02_example_1.txt
-                day_02_example_2.txt
+            day01/
+                input.txt
+                example.txt
+            day02/
+                input.txt
+                example_1.txt
+                example_2.txt
         2023/
-            data/
-                day_01_input.txt
-                day_01_example.txt
+            day01/
+                input.txt
+                example.txt
 
     Returns
     -------
     Path
         The temporary base directory.
     """
-    # Create year directories
-    y2022 = tmp_path / "2022" / "data"
-    y2022.mkdir(parents=True)
-    y2023 = tmp_path / "2023" / "data"
-    y2023.mkdir(parents=True)
-
-    # Files for 2022
-    (y2022 / "day_01_input.txt").write_text("Input for day 1, 2022")
-    (y2022 / "day_01_example.txt").write_text("Example for day 1, 2022")
-    (y2022 / "day_02_input.txt").write_text("Input for day 2, 2022")
-    (y2022 / "day_02_example_1.txt").write_text("Example 1 for day 2, 2022")
-    (y2022 / "day_02_example_2.txt").write_text("Example 2 for day 2, 2022")
-
-    # Files for 2023
-    (y2023 / "day_01_input.txt").write_text("Input for day 1, 2023")
-    (y2023 / "day_01_example.txt").write_text("Example for day 1, 2023")
+    files = {
+        (2022, 1): ("input.txt", "example.txt"),
+        (2022, 2): ("input.txt", "example_1.txt", "example_2.txt"),
+        (2023, 1): ("input.txt", "example.txt"),
+    }
+    for (year, day), names in files.items():
+        folder = tmp_path / str(year) / f"day{day:02}"
+        folder.mkdir(parents=True)
+        for name in names:
+            (folder / name).write_text(f"{name} for day {day}, {year}")
 
     return tmp_path
 
@@ -56,14 +51,14 @@ def mock_data_structure(tmp_path: Path):
 @pytest.fixture
 def datafiles_instance(mock_data_structure):
     """
-    Create a DataFiles instance with the provided mock base path.
+    Create a DataFiles instance with the provided mock data path.
 
     Returns
     -------
     DataFiles
         A DataFiles instance pointed to the mock directory structure.
     """
-    return DataFiles(base_path=mock_data_structure)
+    return DataFiles(data_path=mock_data_structure)
 
 
 def test_initialization(datafiles_instance):
@@ -92,9 +87,9 @@ def test_input_files(datafiles_instance):
     Ensures that the correct input files are found and indexed by (year, day).
     """
     df = datafiles_instance
-    assert df.input_files[(2022, 1)].name == "day_01_input.txt"
-    assert df.input_files[(2022, 2)].name == "day_02_input.txt"
-    assert df.input_files[(2023, 1)].name == "day_01_input.txt"
+    assert df.input_files[(2022, 1)].name == "input.txt"
+    assert df.input_files[(2022, 2)].name == "input.txt"
+    assert df.input_files[(2023, 1)].name == "input.txt"
 
 
 def test_example_files_single(datafiles_instance):
@@ -106,9 +101,9 @@ def test_example_files_single(datafiles_instance):
     df = datafiles_instance
     # For 2022, day 1 and for 2023, day 1 there's only one example file.
     assert isinstance(df.example_files[(2022, 1)], Path)
-    assert df.example_files[(2022, 1)].name == "day_01_example.txt"
+    assert df.example_files[(2022, 1)].name == "example.txt"
     assert isinstance(df.example_files[(2023, 1)], Path)
-    assert df.example_files[(2023, 1)].name == "day_01_example.txt"
+    assert df.example_files[(2023, 1)].name == "example.txt"
 
 
 def test_example_files_multiple(datafiles_instance):
@@ -122,8 +117,8 @@ def test_example_files_multiple(datafiles_instance):
     example_dict = df.example_files[(2022, 2)]
     assert 1 in example_dict
     assert 2 in example_dict
-    assert example_dict[1].name == "day_02_example_1.txt"
-    assert example_dict[2].name == "day_02_example_2.txt"
+    assert example_dict[1].name == "example_1.txt"
+    assert example_dict[2].name == "example_2.txt"
 
 
 def test_no_data_files(tmp_path):
@@ -132,7 +127,7 @@ def test_no_data_files(tmp_path):
 
     Ensures that empty dictionaries are created if no matching files exist.
     """
-    df = DataFiles(base_path=tmp_path)
+    df = DataFiles(data_path=tmp_path)
     assert df.input_files == {}
     assert df.example_files == {}
 
@@ -150,7 +145,14 @@ def test_show_data_files(datafiles_instance):
     # Just check a few strings to ensure correct printing
     assert "Input files:" in output
     assert "(2022, 1)" in output
-    assert "day_01_input.txt" in output
+    assert "input.txt" in output
     assert "Example files:" in output
     assert "(2022, 2)" in output
-    assert "day_02_example_2.txt" in output
+    assert "example_2.txt" in output
+
+
+def test_missing_day_gives_expected_path(datafiles_instance):
+    """Test that a day without data gives the path where the file is expected."""
+    df = datafiles_instance
+    assert df.input_files[(2022, 9)] == df._data_path / "2022" / "day09" / "input.txt"
+    assert df.example_files[(2022, 9)].name == "example.txt"

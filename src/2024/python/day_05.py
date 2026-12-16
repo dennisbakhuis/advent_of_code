@@ -78,7 +78,7 @@ def part1(data_file: Path) -> int:
     """
     rules_raw, updates_raw = aoc.Loader(data_file).blocks()
 
-    rules = [tuple(aoc.ints(rule)) for rule in rules_raw.splitlines()]
+    rules = [(a, b) for a, b in map(aoc.ints, rules_raw.splitlines())]
 
     updates = [aoc.ints(update) for update in updates_raw.splitlines()]
 
@@ -103,9 +103,9 @@ def part2(data_file: Path) -> int:
     """
     rules_raw, updates_raw = aoc.Loader(data_file).blocks()
 
-    rules = [tuple(aoc.ints(rule)) for rule in rules_raw.splitlines()]
+    rules = [(a, b) for a, b in map(aoc.ints, rules_raw.splitlines())]
 
-    updates = [tuple(aoc.ints(update)) for update in updates_raw.splitlines()]
+    updates = [aoc.ints(update) for update in updates_raw.splitlines()]
 
     incorrect_updates = []
     for update in updates:

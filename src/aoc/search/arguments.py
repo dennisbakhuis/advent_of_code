@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Hashable, Iterable, Mapping
 from typing import Any
 
-type Neighbors[S] = Callable[[S], Iterable[Any]] | Mapping[S, Iterable[Any]]
+type Neighbors[S] = Callable[[S], Iterable[Any]] | Mapping[Any, Iterable[Any]]
 type Goal[S] = S | Callable[[S], bool] | None
 
 NO_TARGET = object()

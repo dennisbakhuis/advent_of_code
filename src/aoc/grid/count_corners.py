@@ -2,11 +2,11 @@
 
 from collections.abc import Iterable
 
-from ..types import DIAGONAL, Coordinate
+from ..types import DIAGONAL, Point
 
 
 def count_corners(
-    coordinates: Iterable[Coordinate],
+    coordinates: Iterable[Point],
     style: str = "minecraft",
 ) -> int:
     """
@@ -26,7 +26,7 @@ def count_corners(
 
     Parameters
     ----------
-    coordinates : Iterable[Coordinate]
+    coordinates : Iterable[Point]
         The coordinates of the filled unit squares.
     style : str, optional
         The style of the grid, by default "minecraft".

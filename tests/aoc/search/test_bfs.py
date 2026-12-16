@@ -14,7 +14,7 @@ def steps(position: Coordinate) -> list[Coordinate]:
 
 def test_shortest_path_to_goal():
     """Test the cost and the path to a goal state."""
-    result = bfs(Coordinate(0, 0), steps, (3, 2))
+    result = bfs(Coordinate(0, 0), steps, Coordinate(3, 2))
     assert result.found
     assert result.cost == 5
     path = result.path()
@@ -34,11 +34,14 @@ def test_without_goal_explores_everything():
     """Test that without a goal every reachable state gets a distance."""
     result = bfs(Coordinate(0, 0), steps)
     assert len(result.distances) == 12
-    assert result.distances[3, 2] == 5
+    assert result.distances[Coordinate(3, 2)] == 5
     assert not result.found
     assert result.cost is None
-    assert result.path((2, 1)) == result.path((2, 1))[:1] + result.path((2, 1))[1:]
-    assert len(result.path((2, 1))) == 4
+    assert (
+        result.path(Coordinate(2, 1))
+        == result.path(Coordinate(2, 1))[:1] + result.path(Coordinate(2, 1))[1:]
+    )
+    assert len(result.path(Coordinate(2, 1))) == 4
 
 
 def test_unreachable_goal():
@@ -58,13 +61,13 @@ def test_mapping_as_neighbors():
 def test_multiple_sources():
     """Test that a list of start states starts from all of them at once."""
     result = bfs([Coordinate(0, 0), Coordinate(3, 2)], steps)
-    assert result.distances[0, 0] == result.distances[3, 2] == 0
+    assert result.distances[Coordinate(0, 0)] == result.distances[Coordinate(3, 2)] == 0
     assert max(result.distances.values()) == 2
 
 
 def test_tuple_start_is_one_state():
     """Test that a tuple start is not split into several states."""
-    result = bfs((0, 0), lambda state: [(state[0] + 1, 0)], (2, 0))
+    result = bfs((0, 0), lambda state: [(state[0] + 1, 0)], lambda state: state == (2, 0))
     assert result.cost == 2
 
 

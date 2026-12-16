@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Hashable, Iterable
+from typing import Any
 
 from .arguments import Neighbors, as_function
 
 
-def _orthogonal(point: tuple[int, int]) -> tuple[tuple[int, int], ...]:
+def _orthogonal(point: Any) -> Iterable[Any]:
     """Return the four orthogonal neighbours of a 2D point."""
     x, y = point
     return (x, y - 1), (x + 1, y), (x, y + 1), (x - 1, y)

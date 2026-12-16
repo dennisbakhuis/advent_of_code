@@ -23,6 +23,8 @@ def part2(file_path: Path) -> int:
         if string[:ix].count("(") - string[:ix].count(")") == -1:
             return ix
 
+    raise ValueError("Santa never enters the basement.")
+
 
 example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]

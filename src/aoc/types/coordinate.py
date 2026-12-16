@@ -66,7 +66,9 @@ class Coordinate(tuple):
         """Scale both components by an integer."""
         return _new(Coordinate, (self[0] * scalar, self[1] * scalar))
 
-    __rmul__ = __mul__
+    def __rmul__(self, scalar: int) -> Coordinate:
+        """Scale both components by an integer, with the integer on the left."""
+        return _new(Coordinate, (self[0] * scalar, self[1] * scalar))
 
     def __neg__(self) -> Coordinate:
         """Flip the vector."""

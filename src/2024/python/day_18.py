@@ -26,11 +26,11 @@ def shortest_route(drops: list[tuple[int, ...]], size: int) -> int | None:
         The number of steps, or None when the exit is blocked.
     """
     memory = Grid.filled(width=size, height=size, fill=".")
-    for drop in drops:
-        memory[drop] = "#"
+    for x, y in drops:
+        memory[x, y] = "#"
 
     start = Coordinate(0, 0)
-    end = (size - 1, size - 1)
+    end = Coordinate(size - 1, size - 1)
 
     return aoc.bfs(start, memory.graph(), end).cost
 
@@ -39,7 +39,10 @@ def part1(input_file: Path, size: int = 71, drop_index: int = 1024) -> int:
     """Solution 2024 / day 18 part 1."""
     coordinates = aoc.Loader(input_file).int_rows()
 
-    return shortest_route(coordinates[:drop_index], size)
+    steps = shortest_route(coordinates[:drop_index], size)
+    assert steps is not None
+
+    return steps
 
 
 def part2(input_file: Path, size: int = 71) -> str:

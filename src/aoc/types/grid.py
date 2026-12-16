@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Container, Iterable, Iterator
-from typing import Self
+from collections.abc import Callable, Container, Iterable, Iterator, Sequence
+from typing import TYPE_CHECKING, Any, Self, overload
 
 from ..search import components
 from .coordinate import ORTHOGONAL, Coordinate
+from .general_types import Point
 
 _new = tuple.__new__
 
@@ -37,23 +38,43 @@ class Grid[T](dict[Coordinate, T]):
         Number of rows.
     """
 
-    def __init__(self, rows: Iterable[Iterable[T]] = (), fill: T = " ") -> None:
+    if TYPE_CHECKING:
+
+        def __getitem__(self, key: Point, /) -> T:
+            """Return the value at a position."""
+            ...
+
+        def __setitem__(self, key: Point, value: T, /) -> None:
+            """Set the value at a position."""
+            ...
+
+        @overload
+        def get(self, key: Point, default: None = None, /) -> T | None: ...
+        @overload
+        def get(self, key: Point, default: T, /) -> T: ...
+        @overload
+        def get[D](self, key: Point, default: D, /) -> T | D: ...
+        def get(self, key: Point, default: Any = None, /) -> Any:
+            """Return the value at a position, or the default outside the map."""
+            ...
+
+    def __init__(self, rows: Iterable[Sequence[Any]] = (), fill: Any = " ") -> None:
         """
         Build the grid from rows of values.
 
         Parameters
         ----------
-        rows : Iterable[Iterable[T]], optional
+        rows : Iterable[Sequence], optional
             The rows from top to bottom, as strings or sequences of values.
-        fill : T, optional
+        fill : optional
             Value to pad short rows with, by default a space.
         """
-        rows = [row if isinstance(row, str) else list(row) for row in rows]
-        self.height = len(rows)
-        self.width = max(map(len, rows), default=0)
+        lines: list[Sequence[Any]] = [row if isinstance(row, str) else list(row) for row in rows]
+        self.height = len(lines)
+        self.width = max(map(len, lines), default=0)
         super().__init__(
             (_new(Coordinate, (x, y)), row[x] if x < len(row) else fill)
-            for y, row in enumerate(rows)
+            for y, row in enumerate(lines)
             for x in range(self.width)
         )
 
@@ -81,7 +102,7 @@ class Grid[T](dict[Coordinate, T]):
         return cls([convert(character) for character in row] for row in rows)
 
     @classmethod
-    def filled(cls, width: int, height: int, fill: T = ".") -> Self:
+    def filled(cls, width: int, height: int, fill: Any = ".") -> Self:
         """Build a grid of the given size with every cell set to fill."""
         return cls([fill] * width for _ in range(height))
 
@@ -89,8 +110,8 @@ class Grid[T](dict[Coordinate, T]):
     def from_points(
         cls,
         points: Iterable[tuple[int, int]],
-        mark: T = "#",
-        fill: T = ".",
+        mark: Any = "#",
+        fill: Any = ".",
         width: int | None = None,
         height: int | None = None,
     ) -> Self:
@@ -101,9 +122,9 @@ class Grid[T](dict[Coordinate, T]):
         ----------
         points : Iterable[tuple[int, int]]
             The points to mark; they should not be negative.
-        mark : T, optional
+        mark : optional
             Value for the marked points, by default "#".
-        fill : T, optional
+        fill : optional
             Value for the other cells, by default ".".
         width, height : int, optional
             Size of the grid, by default just large enough to fit all points.
@@ -337,7 +358,7 @@ class Grid[T](dict[Coordinate, T]):
 
     def map[U](self, convert: Callable[[T], U]) -> Grid[U]:
         """Return a new grid with convert applied to every value."""
-        return type(self)([convert(cell) for cell in row] for row in self.rows())
+        return Grid([convert(cell) for cell in row] for row in self.rows())
 
     def copy(self) -> Self:
         """Return an independent copy of the grid."""

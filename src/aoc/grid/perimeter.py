@@ -1,10 +1,12 @@
 """Calculate the perimeter of a group of connected coordinates."""
 
-from ..types import Coordinate
+from collections.abc import Collection
+
+from ..types import Point
 
 
 def perimeter(
-    coordinates: set[Coordinate],
+    coordinates: Collection[Point],
     style: str = "minecraft",
 ) -> int:
     """
@@ -17,7 +19,7 @@ def perimeter(
 
     Parameters
     ----------
-    coordinates : set[Coordinate]
+    coordinates : Collection[Point]
         A set of 2D coordinates (x, y) representing connected cells.
     style : str, optional
         The style of perimeter calculation (default "minecraft").

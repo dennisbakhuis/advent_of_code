@@ -3,11 +3,11 @@
 from collections.abc import Iterable
 
 from ..search import components
-from ..types import Coordinate
+from ..types import Coordinate, Point
 
 
 def find_holes(
-    coordinates: Iterable[Coordinate],
+    coordinates: Iterable[Point],
 ) -> set[Coordinate]:
     """
     Find all "holes" (enclosed empty cells) within a given set of coordinates.
@@ -17,7 +17,7 @@ def find_holes(
 
     Parameters
     ----------
-    coordinates : Iterable[Coordinate]
+    coordinates : Iterable[Point]
         The occupied cells.
 
     Returns

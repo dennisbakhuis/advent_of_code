@@ -1,7 +1,7 @@
 """AoC 2024 - Day 7."""
 
 import operator
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from itertools import product
 from pathlib import Path
 
@@ -11,7 +11,7 @@ YEAR = 2024
 DAY = 7
 
 
-def calculate_product_of_operators(values: list[int], operators: list[Callable]) -> list[int]:
+def calculate_product_of_operators(values: list[int], operators: Sequence[Callable]) -> list[int]:
     """
     Calculate all possible results by applying combinations of operators between a list of values.
 
@@ -19,7 +19,7 @@ def calculate_product_of_operators(values: list[int], operators: list[Callable])
     ----------
     values : list[int]
         A list of integer values to be operated upon.
-    operators : list[Callable]
+    operators : Sequence[Callable]
         A list of callable operators (e.g., functions like `operator.add`,
         `operator.sub`) to apply between the values.
 

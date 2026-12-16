@@ -1,5 +1,7 @@
 """Tests for DisjointSet class."""
 
+from typing import Any
+
 from aoc.types import DisjointSet
 
 
@@ -34,7 +36,7 @@ def test_sizes():
 
 def test_items_added_on_first_use():
     """Test that unknown items are added automatically."""
-    groups = DisjointSet()
+    groups: DisjointSet[Any] = DisjointSet()
     groups.union((0, 0, 0), (1, 1, 1))
     assert groups.connected((1, 1, 1), (0, 0, 0))
     assert groups.find("new") == "new"
