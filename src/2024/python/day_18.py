@@ -63,16 +63,9 @@ def part2(input_file: Path, size: int = 71) -> str:
     return ",".join([str(x) for x in coordinates[drop_index]])
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-EXAMPLE_KWARGS_PART_1 = {"size": 7, "drop_index": 12}
-EXAMPLE_KWARGS_PART_2 = {"size": 7}
-
-ANSWER_EXAMPLE_PART_1 = 22
-ANSWER_EXAMPLE_PART_2 = "6,1"
-ANSWER_INPUT_PART_1 = 334
-ANSWER_INPUT_PART_2 = "20,12"
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

@@ -1,15 +1,12 @@
 YEAR=$(shell printf "%04d" $(firstword $(MAKECMDGOALS)))
 DAY=$(shell printf "%d" $(word 2, $(MAKECMDGOALS)))
-DAY_PADDED=$(shell printf "%02d" $(DAY))
-GENERATE_SCRIPT=src/templates/generate_template.py
-TEMPLATE=src/templates/python_template.py
-OUTPUT=src/$(YEAR)/python/day_$(DAY_PADDED).py
 
 help:
-	@echo "Advent of Code template generator"
+	@echo "Advent of Code new day"
 	@echo "Usage: make YEAR DAY"
 	@echo "Example: make 2024 1"
-	@echo "This will generate a file src/2024/python/day_01.py from the template."
+	@echo "This creates src/2024/python/day_01.py from the template, downloads the input and"
+	@echo "puzzle text, and writes data/2024/day01/answers.toml. Existing files are kept."
 	@echo ""
 	@echo "To run tests with coverage for helpers, use:"
 	@echo "make test"
@@ -24,7 +21,6 @@ endif
 	@:
 
 $(YEAR): $(DAY)
-	mkdir -p $(dir $(OUTPUT))
-	test -f $(OUTPUT) || uv run python $(GENERATE_SCRIPT) $(TEMPLATE) $(OUTPUT) $(YEAR) $(DAY)
+	uv run python -m aoc.tools.new_day $(YEAR) $(DAY)
 test:
 	uv run pytest --cov-report term-missing --cov=src/aoc

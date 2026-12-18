@@ -64,15 +64,9 @@ def part2(input_file: Path) -> int:
     return n_splits
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-EXAMPLE_KWARGS_PART_1 = {"number_of_blinks": 6}
-
-ANSWER_EXAMPLE_PART_1 = 22
-ANSWER_EXAMPLE_PART_2 = 65601038650482
-ANSWER_INPUT_PART_1 = 187738
-ANSWER_INPUT_PART_2 = 223767210249237
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

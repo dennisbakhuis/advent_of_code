@@ -1,0 +1,6 @@
+[part1]
+examples = [
+    { file = "example_1.txt", answer = 290521 },
+    { file = "example_2.txt", answer = 50104 },
+    { file = "example_3.txt", answer = 1853455 },
+]

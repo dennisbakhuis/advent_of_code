@@ -66,14 +66,9 @@ def part2(data_file: Path) -> int:
     return sum(products)
 
 
-example_file_1: Path = aoc.DATA.example_files[(YEAR, DAY)][1]
-example_file_2: Path = aoc.DATA.example_files[(YEAR, DAY)][2]
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 161
-ANSWER_EXAMPLE_PART_2 = 48
-ANSWER_INPUT_PART_1 = 178886550
-ANSWER_INPUT_PART_2 = 87163705
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

@@ -89,13 +89,9 @@ def part2(data_file: Path) -> int:
     return sum(safe_reports)
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 2
-ANSWER_EXAMPLE_PART_2 = 4
-ANSWER_INPUT_PART_1 = 670
-ANSWER_INPUT_PART_2 = 700
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

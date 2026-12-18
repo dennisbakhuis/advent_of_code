@@ -47,13 +47,9 @@ def part2(input_file: Path) -> int:
     return sum(total_cards)
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 13
-ANSWER_EXAMPLE_PART_2 = 30
-ANSWER_INPUT_PART_1 = 21959
-ANSWER_INPUT_PART_2 = 5_132_675
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

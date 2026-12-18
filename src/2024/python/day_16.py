@@ -63,14 +63,9 @@ def part2(input_file: Path) -> int:
     return len(tiles)
 
 
-example_file_1: Path = aoc.DATA.example_files[(YEAR, DAY)][1]
-example_file_2: Path = aoc.DATA.example_files[(YEAR, DAY)][2]
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 7036
-ANSWER_EXAMPLE_PART_2 = 64
-ANSWER_INPUT_PART_1 = 75416
-ANSWER_INPUT_PART_2 = 476
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

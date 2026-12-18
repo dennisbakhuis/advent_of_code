@@ -7,6 +7,7 @@ import contextlib
 import importlib.util
 import io
 import time
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -27,7 +28,7 @@ class Outcome:
     part : int
         The part, 1 or 2 (0 when the file could not be imported).
     kind : str
-        "example" or "input".
+        "example", "example N" for a puzzle with several examples, or "input".
     answer : Any
         What the part returned.
     expected : Any
@@ -36,6 +37,8 @@ class Outcome:
         How long the part took.
     error : str
         The error message when the part crashed, otherwise empty.
+    wip : bool
+        The part is marked as work in progress in answers.toml.
     """
 
     puzzle: str
@@ -45,20 +48,19 @@ class Outcome:
     expected: Any
     seconds: float
     error: str = ""
+    wip: bool = False
 
     @property
     def status(self) -> str:
         """
-        str: "ok", "WRONG", "ERROR" or "unchecked".
+        str: "ok", "WRONG", "ERROR", "unchecked" or "wip".
 
-        An answer is unchecked when there is no stored answer, or when it is still the 0
-        placeholder from the template.
+        An answer is unchecked when there is no stored answer. A part marked as work in
+        progress reports "wip" instead of "WRONG" or "ERROR", so it does not fail the tests.
         """
-        if self.error:
-            return "ERROR"
-        if self.expected is None or self.expected == 0:
-            return "unchecked"
-        return "ok" if self.answer == self.expected else "WRONG"
+        if self.error or (self.expected is not None and self.answer != self.expected):
+            return "wip" if self.wip else ("ERROR" if self.error else "WRONG")
+        return "unchecked" if self.expected is None else "ok"
 
 
 def load_puzzle(path: Path) -> ModuleType:
@@ -71,6 +73,65 @@ def load_puzzle(path: Path) -> ModuleType:
     return module
 
 
+def load_answers(folder: Path) -> dict[str, Any] | None:
+    """
+    Load the answers of a day from its data folder.
+
+    Parameters
+    ----------
+    folder : Path
+        The data folder of the day, for example data/2026/day02.
+
+    Returns
+    -------
+    dict or None
+        The contents of answers.toml, None when the day has no such file.
+    """
+    path = folder / "answers.toml"
+    if not path.exists():
+        return None
+    with path.open("rb") as file:
+        return tomllib.load(file)
+
+
+def _example_runs(module: ModuleType, part: int) -> list[tuple[str, Path, dict[str, Any], Any]]:
+    """
+    List the example runs of a part as (label, file, keyword arguments, expected answer).
+
+    The examples of a part are listed in answers.toml in the data folder of the day:
+
+        [part1]
+        input = 74
+        examples = [{ file = "example_1.txt", answer = 16, kwargs = { size = 7 } }]
+
+    A part only runs the examples listed for it. An example without an answer runs without
+    being checked. A day without an answers file runs every example file unchecked.
+    """
+    files = getattr(module, "example_files", [])
+    if not files:
+        return []
+
+    answers = load_answers(files[0].parent)
+    if answers is None:
+        return [(_label(file, files), file, {}, None) for file in files]
+
+    entries = answers.get(f"part{part}", {}).get("examples", [])
+    return [
+        (
+            _label(files[0].parent / entry["file"], files),
+            files[0].parent / entry["file"],
+            entry.get("kwargs", {}),
+            entry.get("answer"),
+        )
+        for entry in entries
+    ]
+
+
+def _label(file: Path, files: list[Path]) -> str:
+    """Name an example run: "example" for a single example, otherwise "example 2" etc."""
+    return "example" if len(files) == 1 else file.stem.replace("_", " ")
+
+
 def run_puzzle(
     path: Path,
     parts: tuple[int, ...] = (1, 2),
@@ -79,11 +140,11 @@ def run_puzzle(
     """
     Run the parts of one puzzle file on its example and input data.
 
-    The puzzle file follows the template: part1 and part2 take the data file, and the
-    answers are stored in ANSWER_EXAMPLE_PART_1 etc. Some puzzles use different numbers for
-    the example (a smaller map, fewer steps). Those are keyword arguments of the part with
-    the real value as default, and the example values go in EXAMPLE_KWARGS_PART_1 and
-    EXAMPLE_KWARGS_PART_2, for example {"width": 7, "height": 7}.
+    The puzzle file follows the template: part1 and part2 take the data file. The answers and
+    the example files per part are in answers.toml in the data folder of the day. Some puzzles
+    use different numbers for the example (a smaller map, fewer steps). Those are keyword
+    arguments of the part with the real value as default, and the example values are the
+    kwargs of that example in answers.toml.
 
     Parameters
     ----------
@@ -107,27 +168,28 @@ def run_puzzle(
         return [Outcome(name, 0, "import", None, None, 0.0, f"{type(error).__name__}: {error}")]
 
     outcomes = []
+    input_file = getattr(module, "input_file", None)
+    folder_answers = load_answers(input_file.parent) if input_file else None
     for part in parts:
+        wip = bool((folder_answers or {}).get(f"part{part}", {}).get("wip", False))
         for kind in kinds:
             if kind == "example":
-                file = getattr(module, f"example_file_{part}", None) or getattr(
-                    module, "example_file", None
-                )
-                kwargs = getattr(module, f"EXAMPLE_KWARGS_PART_{part}", {})
+                runs = _example_runs(module, part)
             else:
-                file, kwargs = getattr(module, "input_file", None), {}
+                expected = (folder_answers or {}).get(f"part{part}", {}).get("input")
+                runs = [("input", input_file, {}, expected)]
 
-            expected = getattr(module, f"ANSWER_{kind.upper()}_PART_{part}", None)
-            answer, error = None, ""
-            started = time.perf_counter()
-            try:
-                # Puzzles like to print; keep the overview readable.
-                with contextlib.redirect_stdout(io.StringIO()):
-                    answer = getattr(module, f"part{part}")(file, **kwargs)
-            except Exception as problem:  # noqa: BLE001
-                error = f"{type(problem).__name__}: {problem}"
-            seconds = time.perf_counter() - started
-            outcomes.append(Outcome(name, part, kind, answer, expected, seconds, error))
+            for label, file, kwargs, expected in runs:
+                answer, error = None, ""
+                started = time.perf_counter()
+                try:
+                    # Puzzles like to print; keep the overview readable.
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        answer = getattr(module, f"part{part}")(file, **kwargs)
+                except Exception as problem:  # noqa: BLE001
+                    error = f"{type(problem).__name__}: {problem}"
+                seconds = time.perf_counter() - started
+                outcomes.append(Outcome(name, part, label, answer, expected, seconds, error, wip))
 
     return outcomes
 
@@ -185,14 +247,25 @@ def main(arguments: list[str] | None = None) -> int:
 
     failures = 0
     for path in find_puzzles(options.selection):
-        for outcome in run_puzzle(path, parts, kinds):
+        outcomes = run_puzzle(path, parts, kinds)
+        for outcome in outcomes:
             failures += outcome.status in ("WRONG", "ERROR")
             detail = outcome.error or repr(outcome.answer)
-            if outcome.status == "WRONG":
+            if outcome.expected is not None and outcome.answer != outcome.expected:
                 detail += f" (expected {outcome.expected!r})"
             print(
                 f"{outcome.puzzle}  part {outcome.part}  {outcome.kind:<7}  "
                 f"{outcome.status:<9}  {outcome.seconds:8.3f}s  {detail}"
             )
+
+        if len(kinds) == 2:
+            for part in parts:
+                part_outcomes = [outcome for outcome in outcomes if outcome.part == part]
+                solved = part_outcomes and all(outcome.status == "ok" for outcome in part_outcomes)
+                if solved and part_outcomes[0].wip:
+                    print(
+                        f"{part_outcomes[0].puzzle}  part {part}  all ok: "
+                        "remove wip = true from answers.toml"
+                    )
 
     return 1 if failures else 0

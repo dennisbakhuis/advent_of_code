@@ -41,19 +41,19 @@ def make_fetcher(tmp_path: Path, pages: dict[str, tuple[int, str]], calls: list[
 
 def test_parse_puzzle():
     """Test that the parts and the example are found in a puzzle page."""
-    parts, example = parse_puzzle(PAGE_TWO)
+    parts, blocks = parse_puzzle(PAGE_TWO)
     assert len(parts) == 2
     assert parts[0].startswith("## --- Day 1: Test ---")
     assert "*this*" in parts[0]
     assert "Part Two" in parts[1]
-    assert example == "1 2\n3 4\n"
+    assert blocks == [["1 2\n3 4\n"], []]
 
 
-def test_parse_puzzle_without_example():
+def test_parse_puzzle_without_code_block():
     """Test a page with a single part and no code block."""
-    parts, example = parse_puzzle('<article class="day-desc"><p>Hi</p></article>')
+    parts, blocks = parse_puzzle('<article class="day-desc"><p>Hi</p></article>')
     assert len(parts) == 1
-    assert example is None
+    assert blocks == [[]]
 
 
 @pytest.mark.parametrize(
@@ -84,9 +84,9 @@ def test_fetch_day(tmp_path: Path):
 
     written = fetcher.fetch_day(2024, 1)
     folder = tmp_path / "2024" / "day01"
-    assert sorted(written) == ["example.txt", "input.txt", "puzzle1.md", "puzzle2.md"]
+    assert sorted(written) == ["example_1.txt", "input.txt", "puzzle1.md", "puzzle2.md"]
     assert (folder / "input.txt").read_text() == "data\n"
-    assert (folder / "example.txt").read_text() == "1 2\n3 4\n"
+    assert (folder / "example_1.txt").read_text() == "1 2\n3 4\n"
 
     calls.clear()
     assert fetcher.fetch_day(2024, 1) == []
@@ -118,3 +118,44 @@ def test_read_session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
         read_session()
     monkeypatch.setenv("AOC_SESSION", " abc ")
     assert read_session() == "abc"
+
+
+PAGE_BLOCKS = (
+    '<article class="day-desc"><p>One</p><pre><code>a\n</code></pre><pre><code>b\n</code></pre>'
+    "</article>"
+)
+PART_TWO_BLOCKS = (
+    '<article class="day-desc"><h2 id="part2">Part Two</h2><pre><code>c\n</code></pre></article>'
+)
+
+
+def test_every_code_block_is_a_numbered_example(tmp_path: Path):
+    """Test that all blocks of part one are saved, and the blocks of part two continue."""
+    pages = {"/2024/day/1/input": (200, "data\n"), "/2024/day/1": (200, PAGE_BLOCKS)}
+    fetcher = make_fetcher(tmp_path, pages, [])
+    folder = tmp_path / "2024" / "day01"
+
+    written = fetcher.fetch_day(2024, 1)
+    assert [name for name in written if name.startswith("example")] == [
+        "example_1.txt",
+        "example_2.txt",
+    ]
+
+    pages["/2024/day/1"] = (200, PAGE_BLOCKS + PART_TWO_BLOCKS)
+    assert fetcher.fetch_day(2024, 1) == ["puzzle2.md", "example_3.txt"]
+    assert [(folder / f"example_{n}.txt").read_text() for n in (1, 2, 3)] == ["a\n", "b\n", "c\n"]
+
+
+def test_existing_single_example_is_renumbered(tmp_path: Path):
+    """Test that example.txt becomes example_1.txt when more examples are added."""
+    folder = tmp_path / "2024" / "day01"
+    folder.mkdir(parents=True)
+    (folder / "input.txt").write_text("data\n")
+    (folder / "puzzle1.md").write_text("part one")
+    (folder / "example.txt").write_text("old\n")
+    pages = {"/2024/day/1": (200, PAGE_BLOCKS + PART_TWO_BLOCKS)}
+    fetcher = make_fetcher(tmp_path, pages, [])
+
+    assert fetcher.fetch_day(2024, 1) == ["puzzle2.md", "example_2.txt"]
+    assert (folder / "example_1.txt").read_text() == "old\n"
+    assert not (folder / "example.txt").exists()

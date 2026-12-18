@@ -16,6 +16,7 @@ dependencies = [
 [project.scripts]
 aoc = "aoc.tools.runner:main"
 aoc-fetch = "aoc.tools.fetch:main"
+aoc-new = "aoc.tools.new_day:main"
 
 [dependency-groups]
 dev = [

@@ -1,0 +1,7 @@
+[part1]
+input = 334
+examples = [{ file = "example.txt", answer = 22, kwargs = { size = 7, drop_index = 12 } }]
+
+[part2]
+input = "20,12"
+examples = [{ file = "example.txt", answer = "6,1", kwargs = { size = 7 } }]

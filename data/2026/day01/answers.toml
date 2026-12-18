@@ -1,0 +1,7 @@
+[part1]
+input = 126865256
+examples = [{ file = "example.txt", answer = 186276 }]
+
+[part2]
+input = 22929900
+examples = [{ file = "example.txt", answer = 193050 }]

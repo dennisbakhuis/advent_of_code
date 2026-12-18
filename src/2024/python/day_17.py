@@ -96,14 +96,9 @@ def part2(input_file: Path) -> int:
     return register_a
 
 
-example_file_1: Path = aoc.DATA.example_files[(YEAR, DAY)][1]  # type: ignore
-example_file_2: Path = aoc.DATA.example_files[(YEAR, DAY)][2]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = "4,6,3,5,6,3,5,2,1,0"
-ANSWER_EXAMPLE_PART_2 = 117440
-ANSWER_INPUT_PART_1 = "2,1,3,0,5,2,3,7,1"
-ANSWER_INPUT_PART_2 = 107416732707226
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

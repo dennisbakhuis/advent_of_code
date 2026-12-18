@@ -31,13 +31,9 @@ def part2(file_path: Path) -> int:
     return sum(similarity)
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 11
-ANSWER_EXAMPLE_PART_2 = 31
-ANSWER_INPUT_PART_1 = 2904518
-ANSWER_INPUT_PART_2 = 18650129
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

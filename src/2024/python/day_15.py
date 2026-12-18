@@ -138,15 +138,8 @@ def part2(input_file: Path) -> int:
     return score
 
 
-# example_file_1: Path = aoc.DATA.example_files[(YEAR, DAY)][1]
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)][2]
-# example_file_3: Path = aoc.DATA.example_files[(YEAR, DAY)][3]
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
-
-ANSWER_EXAMPLE_PART_1 = 10092
-ANSWER_EXAMPLE_PART_2 = 9021
-ANSWER_INPUT_PART_1 = 1475249
-ANSWER_INPUT_PART_2 = 1509724
 
 
 if __name__ == "__main__":

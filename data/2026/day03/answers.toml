@@ -1,0 +1,17 @@
+[part1]
+wip = true
+examples = [
+    { file = "example_1.txt", answer = 1 },
+    { file = "example_2.txt", answer = 1 },
+    { file = "example_3.txt", answer = 1 },
+    { file = "example_4.txt", answer = 1 },
+    { file = "example_5.txt", answer = 2 },
+    { file = "example_6.txt", answer = 2 },
+    { file = "example_7.txt", answer = 2 },
+    { file = "example_8.txt", answer = 2 },
+    { file = "example_9.txt", answer = 5 },
+    { file = "example_10.txt", answer = 30 },
+]
+
+[part2]
+wip = true

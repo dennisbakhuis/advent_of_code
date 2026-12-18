@@ -131,13 +131,9 @@ def part2(file_path: Path) -> int:
     return creates_a_loop
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 41
-ANSWER_EXAMPLE_PART_2 = 6
-ANSWER_INPUT_PART_1 = 5177
-ANSWER_INPUT_PART_2 = 1686
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

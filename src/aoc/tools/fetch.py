@@ -1,4 +1,4 @@
-"""Download the puzzle input, puzzle text and example of Advent of Code days."""
+"""Download the puzzle input, puzzle text and candidate examples of Advent of Code days."""
 
 import argparse
 import logging
@@ -80,9 +80,9 @@ def unlocked_days(year: int, now: datetime | None = None) -> list[int]:
     return list(range(1, min(now.day, last_day(year)) + 1))
 
 
-def parse_puzzle(html: str) -> tuple[list[str], str | None]:
+def parse_puzzle(html: str) -> tuple[list[str], list[list[str]]]:
     """
-    Split a puzzle page into the text of its parts and the example.
+    Split a puzzle page into the text of its parts and the code blocks of each part.
 
     Parameters
     ----------
@@ -91,19 +91,14 @@ def parse_puzzle(html: str) -> tuple[list[str], str | None]:
 
     Returns
     -------
-    tuple[list[str], str | None]
-        The markdown of each available part, and the first code block of part one, which
-        is usually the example (None when there is none).
+    tuple[list[str], list[list[str]]]
+        The markdown of each available part, and per part its code blocks. The examples are
+        among the code blocks, but so are walkthroughs and expected outputs.
     """
     articles = BeautifulSoup(html, "html.parser").select("article.day-desc")
     parts = [markdownify(str(article), heading_style="ATX").strip() + "\n" for article in articles]
-
-    example = None
-    if articles:
-        code = articles[0].select_one("pre > code")
-        if code is not None:
-            example = code.get_text()
-    return parts, example
+    blocks = [[code.get_text() for code in article.select("pre > code")] for article in articles]
+    return parts, blocks
 
 
 class Fetcher:
@@ -136,6 +131,11 @@ class Fetcher:
         """
         Download what is missing for one day.
 
+        Every code block of a new puzzle part is saved as a numbered example file
+        (example_1.txt, example_2.txt, ...), continuing after the examples that exist. These
+        are candidates: delete the ones that are no example and list the others per part in
+        answers.toml.
+
         Parameters
         ----------
         year : int
@@ -160,20 +160,35 @@ class Fetcher:
             input_file.write_text(self.get(f"/{year}/day/{day}/input"))
             written.append(input_file.name)
 
-        has_example = any(folder.glob("example*.txt"))
-        needs_puzzle = refresh or not (folder / "puzzle2.md").exists() or not has_example
-        if needs_puzzle or not (folder / "puzzle1.md").exists():
-            parts, example = parse_puzzle(self.get(f"/{year}/day/{day}"))
-            for number, text in enumerate(parts, start=1):
-                path = folder / f"puzzle{number}.md"
-                if refresh or not path.exists():
+        puzzles = [folder / "puzzle1.md", folder / "puzzle2.md"]
+        if refresh or not all(path.exists() for path in puzzles):
+            parts, blocks = parse_puzzle(self.get(f"/{year}/day/{day}"))
+            for path, text, part_blocks in zip(puzzles, parts, blocks, strict=False):
+                is_new = not path.exists()
+                if refresh or is_new:
                     path.write_text(text)
                     written.append(path.name)
-            if example is not None and not has_example:
-                (folder / "example.txt").write_text(example)
-                written.append("example.txt")
+                if is_new:
+                    written += self._save_examples(folder, part_blocks)
 
         return written
+
+    @staticmethod
+    def _save_examples(folder: Path, blocks: list[str]) -> list[str]:
+        """Save code blocks as example files after the examples that exist."""
+        if not blocks:
+            return []
+
+        single = folder / "example.txt"
+        if single.exists():
+            single.rename(folder / "example_1.txt")
+
+        numbers = [int(path.stem.split("_")[1]) for path in folder.glob("example_[0-9]*.txt")]
+        names = []
+        for number, block in enumerate(blocks, start=max(numbers, default=0) + 1):
+            (folder / f"example_{number}.txt").write_text(block)
+            names.append(f"example_{number}.txt")
+        return names
 
 
 def main(arguments: list[str] | None = None) -> int:

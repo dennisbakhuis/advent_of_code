@@ -66,13 +66,9 @@ def part2(input_file: Path) -> int:
     return sum(ix * value for ix, value in enumerate(flat_blocks) if value)
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 1928
-ANSWER_EXAMPLE_PART_2 = 2858
-ANSWER_INPUT_PART_1 = 6283170117911
-ANSWER_INPUT_PART_2 = 6307653242596
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

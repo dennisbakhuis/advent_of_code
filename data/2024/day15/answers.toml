@@ -1,0 +1,13 @@
+[part1]
+input = 1475249
+examples = [
+    { file = "example_1.txt", answer = 2028 },
+    { file = "example_2.txt", answer = 10092 },
+]
+
+[part2]
+input = 1509724
+examples = [
+    { file = "example_2.txt", answer = 9021 },
+    { file = "example_3.txt", answer = 618 },
+]

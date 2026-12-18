@@ -1,0 +1,7 @@
+[part1]
+input = 211773366
+examples = [{ file = "example.txt", answer = 12, kwargs = { dimensions = [11, 7] } }]
+
+[part2]
+input = 7344
+examples = [{ file = "example.txt", answer = 7344 }]

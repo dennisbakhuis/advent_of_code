@@ -69,13 +69,9 @@ def part2(input_file: Path) -> int:
     return sum(math.prod(numbers) for numbers in gears.values() if len(numbers) == 2)
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 4361
-ANSWER_EXAMPLE_PART_2 = 467_835
-ANSWER_INPUT_PART_1 = 540_131
-ANSWER_INPUT_PART_2 = 86_879_020
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

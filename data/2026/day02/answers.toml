@@ -1,0 +1,17 @@
+[part1]
+input = 3756
+examples = [
+    { file = "example_1.txt", answer = 16 },
+    { file = "example_2.txt", answer = 11 },
+    { file = "example_3.txt", answer = 30 },
+    { file = "example_4.txt", answer = 35 },
+]
+
+[part2]
+input = 6247
+examples = [
+    { file = "example_5.txt", answer = 32 },
+    { file = "example_6.txt", answer = 33 },
+    { file = "example_7.txt", answer = 55 },
+    { file = "example_8.txt", answer = 103 },
+]

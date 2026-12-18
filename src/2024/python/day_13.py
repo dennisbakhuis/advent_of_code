@@ -57,13 +57,9 @@ def part2(input_file: Path) -> int:
     return int(costs)
 
 
-example_file: Path = aoc.DATA.example_files[(YEAR, DAY)]  # type: ignore
+example_files: list[Path] = aoc.DATA.examples[(YEAR, DAY)]
 input_file: Path = aoc.DATA.input_files[(YEAR, DAY)]
 
-ANSWER_EXAMPLE_PART_1 = 480
-ANSWER_EXAMPLE_PART_2 = 875318608908
-ANSWER_INPUT_PART_1 = 33481
-ANSWER_INPUT_PART_2 = 92572057880885
 
 if __name__ == "__main__":
     raise SystemExit(aoc.tools.runner.main([__file__]))

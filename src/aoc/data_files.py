@@ -36,12 +36,21 @@ class _DataPaths(dict):
         return day_folder(self._data_path, year, day) / self._filename
 
 
+class _ExamplePaths(dict):
+    """Example paths per (year, day), an empty list for a day without examples."""
+
+    def __missing__(self, key: tuple[int, int]) -> list[Path]:
+        """Return no examples for a day without example files."""
+        return []
+
+
 class DataFiles:
     """
     Object to hold the AoC data files.
 
     Every puzzle has its own folder, data/<year>/day<DD>/, with input.txt, example.txt (or
-    example_1.txt, example_2.txt, ... when a puzzle has more examples) and the puzzle text.
+    example_1.txt, example_2.txt, ... when a puzzle has more examples) and the puzzle text. The examples
+    attribute always gives a list of paths per day: one path for a single example.
     The data path can be changed with the AOC_DATA_PATH environment variable, by default it
     is the data folder of this repository.
     """
@@ -51,6 +60,7 @@ class DataFiles:
         self._data_path = data_path
         self._get_input_files()
         self._get_example_files()
+        self._get_examples()
 
     def _days(self):
         """Yield (year, day, folder) for every day folder."""
@@ -80,6 +90,19 @@ class DataFiles:
             elif (folder / "example.txt").exists():
                 self.example_files[(year, day)] = folder / "example.txt"
 
+    def _get_examples(self):
+        """Get the examples as a sorted list of files per day."""
+        self.examples: dict[tuple[int, int], list[Path]] = _ExamplePaths()
+
+        for year, day, folder in self._days():
+            numbered = sorted(
+                folder.glob("example_[0-9]*.txt"), key=lambda path: int(path.stem.split("_")[1])
+            )
+            if numbered:
+                self.examples[(year, day)] = numbered
+            elif (folder / "example.txt").exists():
+                self.examples[(year, day)] = [folder / "example.txt"]
+
     def show_data_files(self):
         """Show the data files."""
         print("Input files:")
@@ -89,3 +112,7 @@ class DataFiles:
         print("\nExample files:")
         for key, value in self.example_files.items():  # type: ignore
             print(key, value)
+
+        print("\nExamples per day:")
+        for (year, day), paths in self.examples.items():
+            print(f"{year} day {day}: {len(paths)} example{'s' if len(paths) != 1 else ''}")

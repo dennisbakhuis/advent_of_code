@@ -156,3 +156,39 @@ def test_missing_day_gives_expected_path(datafiles_instance):
     df = datafiles_instance
     assert df.input_files[(2022, 9)] == df._data_path / "2022" / "day09" / "input.txt"
     assert df.example_files[(2022, 9)].name == "example.txt"
+
+
+def test_examples_single(datafiles_instance):
+    """Test that a single example file gives a list with one path."""
+    paths = datafiles_instance.examples[(2022, 1)]
+    assert [path.name for path in paths] == ["example.txt"]
+
+
+def test_examples_multiple_sorted_numerically(tmp_path):
+    """Test that numbered examples are sorted by number, not by name."""
+    folder = tmp_path / "2026" / "day03"
+    folder.mkdir(parents=True)
+    for number in (10, 2, 1):
+        (folder / f"example_{number}.txt").write_text("x")
+
+    df = DataFiles(data_path=tmp_path)
+    assert [path.name for path in df.examples[(2026, 3)]] == [
+        "example_1.txt",
+        "example_2.txt",
+        "example_10.txt",
+    ]
+
+
+def test_examples_missing_day_is_empty(datafiles_instance):
+    """Test that a day without examples gives an empty list."""
+    assert datafiles_instance.examples[(2022, 9)] == []
+
+
+def test_show_data_files_counts_examples(datafiles_instance):
+    """Test that the number of examples per day is printed."""
+    with patch("sys.stdout", new_callable=StringIO) as mock_stdout:
+        datafiles_instance.show_data_files()
+    output = mock_stdout.getvalue()
+    assert "2022 day 1: 1 example" in output
+    assert "2022 day 2: 4 examples" not in output
+    assert "2022 day 2: 2 examples" in output

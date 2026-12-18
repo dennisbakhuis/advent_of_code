@@ -1,0 +1,7 @@
+[part1]
+input = 187738
+examples = [{ file = "example.txt", answer = 22, kwargs = { number_of_blinks = 6 } }]
+
+[part2]
+input = 223767210249237
+examples = [{ file = "example.txt", answer = 65601038650482 }]
