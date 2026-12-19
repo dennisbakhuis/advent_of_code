@@ -1,5 +1,6 @@
 [part1]
-wip = true
+wip = false
+input = 355
 examples = [
     { file = "example_1.txt", answer = 1 },
     { file = "example_2.txt", answer = 1 },
@@ -14,4 +15,14 @@ examples = [
 ]
 
 [part2]
-wip = true
+wip = false
+examples = [
+    { file = "example_11.txt", answer = 1 },
+    { file = "example_12.txt", answer = 1 },
+    { file = "example_13.txt", answer = 1 },
+    { file = "example_14.txt", answer = 1 },
+    { file = "example_15.txt", answer = 6 },
+    { file = "example_16.txt", answer = 6 },
+    { file = "example_17.txt", answer = 5 },
+    { file = "example_18.txt", answer = 196 },
+]
